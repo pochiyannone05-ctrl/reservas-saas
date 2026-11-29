@@ -322,8 +322,8 @@
     openPlanCheckoutBtn.addEventListener("click", () => {
       planSummaryText.textContent =
         selectedBilling === "annual"
-          ? "Plan Anual (12 meses con 20% OFF · $384.000). Apenas pagás, te damos tu código para crear tu complejo."
-          : "Plan Mensual ($40.000). Apenas pagás, te damos tu código para crear tu complejo.";
+          ? "Suscripción Anual automática ($384.000/año · 20% OFF). Apenas autorizás en Mercado Pago, te damos tu código para crear tu complejo."
+          : "Suscripción Mensual automática ($40.000/mes). Se debita todos los meses y apenas autorizás te damos tu código.";
       planModal.classList.remove("hidden");
       document.getElementById("planBuyerEmail").focus();
     });

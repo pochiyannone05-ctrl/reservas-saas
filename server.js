@@ -223,12 +223,12 @@ app.post("/api/auth/demo", async (req, res) => {
 
 const ACTIVATION_CODE = process.env.ACTIVATION_CODE || "RF-2026";
 const PLAN_PRICES = {
-  monthly: { label: "Plan Complejo Mensual", amount: 40000 },
-  annual: { label: "Plan Complejo Anual (12 meses -20%)", amount: 32000 * 12 }
+  monthly: { label: "Plan Complejo Mensual", amount: 40000, months: 1 },
+  annual: { label: "Plan Complejo Anual (12 meses -20%)", amount: 32000 * 12, months: 12 }
 };
 
 // ==========================================
-// 0b. Compra automática del Plan (Suscripción)
+// 0b. Compra automática del Plan (Suscripción recurrente /preapproval)
 // ==========================================
 app.post("/api/plans/checkout", async (req, res) => {
   try {
@@ -261,57 +261,94 @@ app.post("/api/plans/checkout", async (req, res) => {
 
     if (insertErr) throw insertErr;
 
-    const platformMp = new MercadoPagoConfig({
-      accessToken: process.env.MP_PLATFORM_ACCESS_TOKEN
-    });
-    const preference = new Preference(platformMp);
-    const prefRes = await preference.create({
-      body: {
-        items: [
-          {
-            title: `ReservaFácil · ${plan.label}`,
-            quantity: 1,
-            unit_price: plan.amount,
-            currency_id: "ARS"
-          }
-        ],
-        payer: { email: cleanEmail },
+    const mpRes = await fetch("https://api.mercadopago.com/preapproval", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.MP_PLATFORM_ACCESS_TOKEN}`
+      },
+      body: JSON.stringify({
+        reason: `ReservaFácil · ${plan.label}`,
         external_reference: prefRef,
-        back_urls: {
-          success: `${process.env.PUBLIC_URL}/admin.html?plan=ok&ref=${prefRef}`,
-          failure: `${process.env.PUBLIC_URL}/precios.html?plan=error`,
-          pending: `${process.env.PUBLIC_URL}/admin.html?plan=pendiente&ref=${prefRef}`
+        payer_email: cleanEmail,
+        auto_recurring: {
+          frequency: plan.months,
+          frequency_type: "months",
+          transaction_amount: plan.amount,
+          currency_id: "ARS"
         },
-        auto_return: "approved",
-        notification_url: `${process.env.PUBLIC_URL}/api/plans/webhook`
-      }
+        back_url: `${process.env.PUBLIC_URL}/admin.html?plan=ok&ref=${prefRef}`,
+        status: "pending"
+      })
     });
 
-    res.json({ initPoint: prefRes.init_point });
+    const mpData = await mpRes.json();
+    if (!mpRes.ok || !mpData.init_point) {
+      console.error("MP preapproval error:", mpData);
+      return res.status(500).json({ error: "No se pudo crear la suscripción en Mercado Pago." });
+    }
+
+    await supabase
+      .from("activation_codes")
+      .update({ mp_payment_id: String(mpData.id) })
+      .eq("mp_preference_id", prefRef);
+
+    res.json({ initPoint: mpData.init_point });
   } catch (err) {
     console.error("Plan checkout error:", err);
-    res.status(500).json({ error: "No se pudo iniciar el pago del plan." });
+    res.status(500).json({ error: "No se pudo iniciar la suscripción." });
   }
 });
 
 app.post("/api/plans/webhook", async (req, res) => {
   try {
-    const paymentId = req.body?.data?.id || req.query["data.id"];
-    const topic = req.body?.type || req.query.topic;
+    const id = req.body?.data?.id || req.query["data.id"];
+    const type = req.body?.type || req.query.topic;
 
-    if (topic === "payment" && paymentId && process.env.MP_PLATFORM_ACCESS_TOKEN) {
-      const platformMp = new MercadoPagoConfig({
-        accessToken: process.env.MP_PLATFORM_ACCESS_TOKEN
+    if (
+      (type === "subscription_preapproval" || type === "preapproval") &&
+      id &&
+      process.env.MP_PLATFORM_ACCESS_TOKEN
+    ) {
+      const mpRes = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(id)}`, {
+        headers: { Authorization: `Bearer ${process.env.MP_PLATFORM_ACCESS_TOKEN}` }
       });
-      const paymentClient = new Payment(platformMp);
-      const payment = await paymentClient.get({ id: paymentId });
+      const preapproval = await mpRes.json();
 
-      if (payment.status === "approved" && payment.external_reference) {
-        await supabase
-          .from("activation_codes")
-          .update({ status: "paid", mp_payment_id: String(paymentId) })
-          .eq("mp_preference_id", payment.external_reference)
-          .eq("status", "pending");
+      if (preapproval.external_reference) {
+        if (preapproval.status === "authorized") {
+          await supabase
+            .from("activation_codes")
+            .update({ status: "paid", mp_payment_id: String(id) })
+            .eq("mp_preference_id", preapproval.external_reference)
+            .eq("status", "pending");
+
+          const { data: codeRow } = await supabase
+            .from("activation_codes")
+            .select("used_by_complex_id")
+            .eq("mp_preference_id", preapproval.external_reference)
+            .maybeSingle();
+
+          if (codeRow?.used_by_complex_id) {
+            await supabase
+              .from("complexes")
+              .update({ subscription_status: "active" })
+              .eq("id", codeRow.used_by_complex_id);
+          }
+        } else if (preapproval.status === "paused" || preapproval.status === "cancelled") {
+          const { data: codeRow } = await supabase
+            .from("activation_codes")
+            .select("used_by_complex_id")
+            .eq("mp_preference_id", preapproval.external_reference)
+            .maybeSingle();
+
+          if (codeRow?.used_by_complex_id) {
+            await supabase
+              .from("complexes")
+              .update({ subscription_status: "suspended" })
+              .eq("id", codeRow.used_by_complex_id);
+          }
+        }
       }
     }
     res.sendStatus(200);
@@ -323,7 +360,7 @@ app.post("/api/plans/webhook", async (req, res) => {
 
 app.post("/api/plans/verify-return", async (req, res) => {
   try {
-    const { ref, paymentId } = req.body;
+    const { ref, preapprovalId } = req.body;
     if (!ref) return res.status(400).json({ error: "Falta referencia" });
 
     const { data: row } = await supabase
@@ -332,32 +369,32 @@ app.post("/api/plans/verify-return", async (req, res) => {
       .eq("mp_preference_id", ref)
       .maybeSingle();
 
-    if (!row) return res.status(404).json({ error: "Compra no encontrada" });
+    if (!row) return res.status(404).json({ error: "Suscripción no encontrada" });
 
-    if (row.status === "pending" && paymentId && process.env.MP_PLATFORM_ACCESS_TOKEN) {
-      const platformMp = new MercadoPagoConfig({
-        accessToken: process.env.MP_PLATFORM_ACCESS_TOKEN
+    const mpId = preapprovalId || row.mp_payment_id;
+    if (row.status === "pending" && mpId && process.env.MP_PLATFORM_ACCESS_TOKEN) {
+      const mpRes = await fetch(`https://api.mercadopago.com/preapproval/${encodeURIComponent(mpId)}`, {
+        headers: { Authorization: `Bearer ${process.env.MP_PLATFORM_ACCESS_TOKEN}` }
       });
-      const paymentClient = new Payment(platformMp);
-      const payment = await paymentClient.get({ id: paymentId });
+      const preapproval = await mpRes.json();
 
-      if (payment.status === "approved") {
+      if (preapproval.status === "authorized") {
         await supabase
           .from("activation_codes")
-          .update({ status: "paid", mp_payment_id: String(paymentId) })
+          .update({ status: "paid", mp_payment_id: String(preapproval.id) })
           .eq("id", row.id);
         row.status = "paid";
       }
     }
 
     if (row.status === "pending") {
-      return res.status(402).json({ error: "El pago todavía no se acreditó." });
+      return res.status(402).json({ error: "La suscripción todavía no fue autorizada." });
     }
 
     res.json({ code: row.code, email: row.email, status: row.status });
   } catch (err) {
     console.error("Plan verify error:", err);
-    res.status(500).json({ error: "Error verificando el pago del plan" });
+    res.status(500).json({ error: "Error verificando la suscripción" });
   }
 });
 

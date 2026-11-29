@@ -23,6 +23,7 @@ create table if not exists complexes (
   mp_access_token text,
   mp_refresh_token text,
   mp_token_expires_at timestamptz,
+  subscription_status text not null default 'active',
   created_at timestamptz default now()
 );
 

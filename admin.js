@@ -1286,14 +1286,14 @@ if (urlParams.get("mp") === "error") {
 async function handlePlanPurchaseReturn() {
   const planStatus = urlParams.get("plan");
   const ref = urlParams.get("ref");
-  const paymentId = urlParams.get("payment_id") || urlParams.get("collection_id");
+  const preapprovalId = urlParams.get("preapproval_id");
 
   if (planStatus === "ok" && ref) {
     try {
       const res = await fetch("/api/plans/verify-return", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ref, paymentId })
+        body: JSON.stringify({ ref, preapprovalId })
       });
       const data = await res.json();
       if (res.ok && data.code) {
