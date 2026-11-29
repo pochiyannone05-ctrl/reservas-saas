@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservas Online — Complejo Los Amigos</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra superior del SaaS -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
+        <span class="brand-name">ReservaFácil</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Encabezado del negocio -->
+    <section class="business-header card">
+      <div class="business-info">
+        <div class="business-avatar" aria-hidden="true">⚽</div>
+        <div>
+          <span class="pill pill-open" id="businessHoursPill">Abierto hoy · 09:00 a 23:00</span>
+          <h1 id="businessNameTitle">Complejo Deportivo Los Amigos</h1>
+          <p class="business-meta" id="businessMetaText">
+            Av. San Martín 1450 · Fútbol 5 y Pádel · Confirmación inmediata con seña
+          </p>
+        </div>
+      </div>
+      <div class="deposit-note">
+        <span class="deposit-note-label">Seña para confirmar</span>
+        <strong id="depositPercentNote">30% del valor del turno</strong>
+      </div>
+    </section>
+
+    <div class="booking-grid">
+      <!-- Columna izquierda: Selección de cancha, fecha y horario -->
+      <div class="booking-steps">
+        <!-- Paso 1: Elegir cancha o salón -->
+        <section class="card step-card">
+          <div class="step-header">
+            <span class="step-number">1</span>
+            <h2>Elegí la cancha</h2>
+          </div>
+
+          <div class="resource-list" id="resourceList"></div>
+        </section>
+
+        <!-- Paso 2: Elegir día -->
+        <section class="card step-card">
+          <div class="step-header">
+            <span class="step-number">2</span>
+            <h2>Elegí el día</h2>
+          </div>
+          <div class="date-strip" id="dateStrip"></div>
+        </section>
+
+        <!-- Paso 3: Elegir horario -->
+        <section class="card step-card">
+          <div class="step-header">
+            <span class="step-number">3</span>
+            <h2>Elegí el horario</h2>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot dot-available"></i> Disponible</span>
+            <span><i class="dot dot-selected"></i> Seleccionado</span>
+            <span><i class="dot dot-occupied"></i> Ocupado</span>
+          </div>
+
+          <div class="slots-grid" id="slotsGrid"></div>
+        </section>
+      </div>
+
+      <!-- Columna derecha: Resumen y pago de seña -->
+      <aside class="booking-summary">
+        <section class="card summary-card">
+          <h2>Resumen de tu reserva</h2>
+
+          <dl class="summary-details">
+            <div class="summary-row">
+              <dt>Cancha</dt>
+              <dd id="summaryResource">Cancha 1 · Fútbol 5 Techada</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Día</dt>
+              <dd id="summaryDate">—</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Horario</dt>
+              <dd id="summaryTime">Elegí un horario</dd>
+            </div>
+            <div class="summary-row" id="summaryExtrasRow" style="display: none;">
+              <dt>Extras seleccionados</dt>
+              <dd id="summaryExtras">$0</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Valor total del turno</dt>
+              <dd id="summaryTotal">$24.000</dd>
+            </div>
+            <div class="summary-row summary-highlight">
+              <dt id="summaryDepositLabel">Seña a pagar ahora (30%)</dt>
+              <dd id="summaryDeposit">$7.200</dd>
+            </div>
+          </dl>
+
+          <form id="bookingForm" class="booking-form">
+            <div class="form-group">
+              <label for="clientName">Tu nombre y apellido</label>
+              <input
+                type="text"
+                id="clientName"
+                name="clientName"
+                placeholder="Ej: Martín Pérez"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="clientPhone">WhatsApp (para enviarte el comprobante)</label>
+              <input
+                type="tel"
+                id="clientPhone"
+                name="clientPhone"
+                placeholder="Ej: 11 5555-1234"
+                required
+              />
+            </div>
+
+            <div class="form-group" id="extrasSection">
+              <label>Adicionales opcionales</label>
+              <div id="extrasList" class="extras-list"></div>
+            </div>
+
+            <div class="form-group">
+              <label>¿Cómo vas a pagar el resto del total?</label>
+              <div class="payment-options">
+                <label class="payment-option">
+                  <input type="radio" name="balanceMethod" value="Efectivo" required />
+                  <span>💵 Efectivo</span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="balanceMethod" value="Transferencia" required />
+                  <span>🏦 Transferencia</span>
+                </label>
+              </div>
+            </div>
+
+            <p class="policy-note" id="policyNoteText"></p>
+
+            <button type="submit" class="btn-primary" id="submitBtn" disabled>
+              Elegí un horario para continuar
+            </button>
+
+            <button type="button" class="btn-secondary hidden" id="simulateBtn" disabled style="margin-top: 0;">
+              🧪 Probar reserva sin pagar (Demo)
+            </button>
+
+            <p class="secure-note">
+              🔒 El turno se bloquea automáticamente al acreditarse la seña.
+            </p>
+          </form>
+
+          <!-- Estado de confirmación -->
+          <div class="confirmation-box hidden" id="confirmationBox">
+            <div class="confirmation-icon">✓</div>
+            <h3>¡Turno reservado!</h3>
+            <p id="confirmationText"></p>
+
+            <a
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-whatsapp hidden"
+              id="whatsappConfirmBtn"
+            >
+              📲 Enviar detalle por WhatsApp
+            </a>
+
+            <button type="button" class="btn-secondary" id="newBookingBtn">
+              Hacer otra reserva
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Hecho con <a href="precios.html" style="color: inherit; font-weight: 700;">ReservaFácil</a> ·
+        <a href="admin.html" style="color: inherit;">Acceso dueños</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

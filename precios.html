@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReservaFácil — Reservas y señas online para canchas y salones</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
+        <span class="brand-name">ReservaFácil</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="#planes" class="topbar-link">Precios</a>
+        <a href="index.html?slug=demo-club" class="topbar-link">Demo reservas</a>
+        <a href="admin.html?demo=1" class="topbar-link">Demo panel</a>
+        <a href="admin.html" class="topbar-link">Ingresar</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="landing-hero">
+      <div class="container landing-hero-inner">
+        <span class="pill pill-open">0% comisión · Las señas entran directo a tu Mercado Pago</span>
+        <h1>Tu complejo, <span class="accent">reservado</span> las 24 horas.</h1>
+        <p class="landing-lead">
+          Tus jugadores ven los horarios libres, pagan la seña online y la cancha se bloquea sola.
+          Vos dejás de contestar mensajes y de perder turnos.
+        </p>
+        <div class="landing-hero-actions">
+          <a href="#planes" class="btn-primary hero-cta">Ver precio</a>
+          <a href="index.html?slug=demo-club" class="btn-secondary hero-cta-sec">Demo reservas →</a>
+          <a href="admin.html?demo=1" class="btn-secondary hero-cta-sec">Demo panel dueño →</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>10 min</strong>
+            <span>para tener tu página online</span>
+          </div>
+          <div class="hero-stat">
+            <strong>0%</strong>
+            <span>de comisión por reserva</span>
+          </div>
+          <div class="hero-stat">
+            <strong>24/7</strong>
+            <span>reservas sin atender el teléfono</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="container landing-section">
+      <div class="section-heading">
+        <span class="section-eyebrow">Cómo funciona</span>
+        <h2>Configurás una vez. Después funciona solo.</h2>
+        <p>En minutos tenés tu link listo para compartir en Instagram y WhatsApp.</p>
+      </div>
+
+      <div class="steps-3-grid">
+        <div class="card feature-step-card">
+          <span class="step-number">1</span>
+          <h3>Cargás canchas y tarifas</h3>
+          <p>Horarios, duración de turnos, precio de día y de noche, adicionales y el % de seña.</p>
+        </div>
+        <div class="card feature-step-card">
+          <span class="step-number">2</span>
+          <h3>Conectás tu Mercado Pago</h3>
+          <p>Un clic y listo. Cada seña entra a tu cuenta al instante, sin intermediarios.</p>
+        </div>
+        <div class="card feature-step-card">
+          <span class="step-number">3</span>
+          <h3>Compartís tu link</h3>
+          <p>Tus clientes reservan solos y vos ves todo en tiempo real desde tu panel.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rubros / Para quién es -->
+    <section class="container landing-section">
+      <div class="section-heading">
+        <span class="section-eyebrow">Para quién es</span>
+        <h2>Pensado para cualquier espacio por turnos</h2>
+      </div>
+
+      <div class="usecases-grid">
+        <div class="card usecase-card">
+          <span class="usecase-emoji">⚽</span>
+          <h3>Canchas de Fútbol</h3>
+          <p>Fútbol 5, 7 u 11. Tarifas nocturnas automáticas y turnos fijos semanales para equipos.</p>
+        </div>
+        <div class="card usecase-card">
+          <span class="usecase-emoji">🎾</span>
+          <h3>Clubes de Pádel</h3>
+          <p>Turnos de 60 o 90 minutos, alquiler de paletas por cancha y seña para evitar ausencias.</p>
+        </div>
+        <div class="card usecase-card">
+          <span class="usecase-emoji">🎉</span>
+          <h3>Salones y Quinchos</h3>
+          <p>Bloques de 3 o 4 horas, adicionales como parrilla o vajilla y pago de seña online.</p>
+        </div>
+        <div class="card usecase-card">
+          <span class="usecase-emoji">🎙️</span>
+          <h3>Estudios y Salas</h3>
+          <p>Salas de ensayo, grabación o fotografía con agenda ordenada y confirmación inmediata.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Funciones -->
+    <section class="container landing-section">
+      <div class="section-heading">
+        <span class="section-eyebrow">Funciones</span>
+        <h2>Todo lo que tu complejo necesita</h2>
+      </div>
+
+      <div class="features-bento">
+        <div class="card bento-item wide">
+          <div class="bento-icon">📅</div>
+          <h3>Grilla visual en tiempo real</h3>
+          <p>Todas tus canchas lado a lado. Detectás huecos libres de un vistazo y bloqueás con un clic.</p>
+          <div class="mini-grid-preview" aria-hidden="true">
+            <span class="mg-head">Hora</span>
+            <span class="mg-head">Cancha 1</span>
+            <span class="mg-head">Cancha 2</span>
+            <span class="mg-head">Pádel</span>
+
+            <span class="mg-time">19:00</span>
+            <span class="p">Seña · Juan</span>
+            <span>Libre</span>
+            <span class="m">Fijo · Club</span>
+
+            <span class="mg-time">20:00</span>
+            <span>Libre</span>
+            <span class="p">Seña · Lucas</span>
+            <span class="p">Seña · Sofía</span>
+          </div>
+        </div>
+        <div class="card bento-item">
+          <div class="bento-icon">💳</div>
+          <h3>Señas automáticas</h3>
+          <p>El turno se confirma solo cuando Mercado Pago acredita el pago.</p>
+        </div>
+        <div class="card bento-item">
+          <div class="bento-icon">🔁</div>
+          <h3>Turnos fijos</h3>
+          <p>Repetí un turno todas las semanas por 1, 2 o 3 meses en segundos.</p>
+        </div>
+        <div class="card bento-item">
+          <div class="bento-icon">🌙</div>
+          <h3>Tarifa día / noche</h3>
+          <p>Cobrá más caro a partir de la hora que elijas, automáticamente.</p>
+        </div>
+        <div class="card bento-item">
+          <div class="bento-icon">🌧️</div>
+          <h3>Cierres por lluvia</h3>
+          <p>Cerrá el día o una cancha puntual y nadie puede reservar.</p>
+        </div>
+        <div class="card bento-item wide">
+          <div class="bento-icon">📊</div>
+          <h3>Caja exportable a Excel</h3>
+          <p>Descargá las reservas del día o del mes con señas, saldos y medios de pago, listas para tu contador.</p>
+        </div>
+        <div class="card bento-item">
+          <div class="bento-icon">➕</div>
+          <h3>Adicionales</h3>
+          <p>Paletas, pelotas, parrilla o lo que ofrezcas, sumado al total.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plan Único -->
+    <section class="container landing-section" id="planes">
+      <div class="section-heading">
+        <span class="section-eyebrow">Un solo plan · Todo incluido</span>
+        <h2>Precio fijo. Sin comisiones. Sin límites.</h2>
+        <p>Acceso completo a todas las funciones, sin límite de canchas ni costos ocultos.</p>
+
+        <div class="billing-toggle" role="group" aria-label="Frecuencia de pago">
+          <button type="button" class="billing-btn active" data-billing="monthly">Mensual</button>
+          <button type="button" class="billing-btn" data-billing="annual">
+            Anual <span class="discount-tag">-20%</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pricing-single">
+        <article class="card pricing-card pricing-featured">
+          <span class="popular-badge">Todo incluido</span>
+          <div class="pricing-header">
+            <h3>Plan Complejo</h3>
+            <p>Para canchas de fútbol, pádel, salones de fiestas o estudios</p>
+          </div>
+          <div class="pricing-price">
+            <strong class="price-amount" data-monthly="40000" data-annual="32000">$40.000</strong>
+            <span>/ mes</span>
+          </div>
+          <span class="billing-note">Canchas y espacios ilimitados · 0% comisión</span>
+
+          <ul class="pricing-features pricing-features-2col">
+            <li>Página pública con tu marca y link propio</li>
+            <li>Señas automáticas directo a tu Mercado Pago</li>
+            <li>Grilla visual en tiempo real</li>
+            <li>Tarifas diferenciadas día / noche</li>
+            <li>Turnos fijos recurrentes (1 a 3 meses)</li>
+            <li>Días de apertura y cierres por lluvia</li>
+            <li>Adicionales opcionales (paletas, parrilla, etc.)</li>
+            <li>Exportación de caja a Excel (CSV)</li>
+            <li>Puesta en marcha asistida por WhatsApp</li>
+            <li>Soporte prioritario incluido</li>
+          </ul>
+
+          <button type="button" class="btn-primary pricing-btn" id="openPlanCheckoutBtn">
+            Quiero activar mi complejo →
+          </button>
+
+          <a
+            href="https://wa.me/5491155551234?text=Hola!%20Tengo%20una%20consulta%20sobre%20ReservaF%C3%A1cil."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="whatsapp-inquiry-link"
+          >
+            💬 ¿Tenés dudas? Escribinos por WhatsApp
+          </a>
+        </article>
+      </div>
+
+      <p class="pricing-trust">Sin costo de instalación · Cancelás cuando quieras</p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="container landing-section">
+      <div class="section-heading">
+        <span class="section-eyebrow">FAQ</span>
+        <h2>Preguntas frecuentes</h2>
+      </div>
+      <div class="faq-grid">
+        <div class="card faq-item">
+          <h3>¿Cobran comisión por cada reserva?</h3>
+          <p>No. Pagás un abono fijo según la cantidad de canchas. El 100% de las señas es tuyo.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>¿A dónde va la plata de las señas?</h3>
+          <p>Directo a tu cuenta de Mercado Pago en el mismo momento en que el jugador paga.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>¿Qué hago con mis turnos fijos de WhatsApp?</h3>
+          <p>Los cargás desde el panel en segundos y los repetís todas las semanas durante 1, 2 o 3 meses.</p>
+        </div>
+        <div class="card faq-item">
+          <h3>¿Sirve para salones de fiestas o estudios?</h3>
+          <p>Sí. Configurás bloques de 1 a 4 horas y sumás adicionales como parrilla o equipamiento.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>ReservaFácil</strong> · Reservas y señas online para canchas, salones y estudios</p>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="planModal">
+    <div class="card modal-card">
+      <div class="panel-header">
+        <h2>Activar Plan Complejo</h2>
+        <button type="button" class="btn-release" id="closePlanModalBtn">Cerrar</button>
+      </div>
+      <p class="sidebar-desc" id="planSummaryText">
+        Plan Mensual · $40.000. Apenas pagás en Mercado Pago, te damos tu código y pasás directo a crear tu complejo.
+      </p>
+      <form id="planCheckoutForm" class="booking-form">
+        <div class="form-group">
+          <label for="planBuyerEmail">Tu email (para enviarte el acceso)</label>
+          <input
+            type="email"
+            id="planBuyerEmail"
+            placeholder="dueño@tucomplejo.com"
+            required
+          />
+        </div>
+        <p id="planCheckoutError" class="auth-error hidden"></p>
+        <button type="submit" class="btn-primary" id="planPaySubmitBtn">
+          Pagar con Mercado Pago →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const billingBtns = document.querySelectorAll(".billing-btn");
+    const priceAmounts = document.querySelectorAll(".price-amount");
+    const openPlanCheckoutBtn = document.getElementById("openPlanCheckoutBtn");
+    const closePlanModalBtn = document.getElementById("closePlanModalBtn");
+    const planModal = document.getElementById("planModal");
+    const planSummaryText = document.getElementById("planSummaryText");
+    const planCheckoutForm = document.getElementById("planCheckoutForm");
+    const planCheckoutError = document.getElementById("planCheckoutError");
+    const planPaySubmitBtn = document.getElementById("planPaySubmitBtn");
+
+    let selectedBilling = "monthly";
+
+    billingBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        billingBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedBilling = btn.dataset.billing;
+        priceAmounts.forEach((el) => {
+          el.textContent = "$" + Number(el.dataset[selectedBilling]).toLocaleString("es-AR");
+        });
+      });
+    });
+
+    openPlanCheckoutBtn.addEventListener("click", () => {
+      planSummaryText.textContent =
+        selectedBilling === "annual"
+          ? "Plan Anual (12 meses con 20% OFF · $384.000). Apenas pagás, te damos tu código para crear tu complejo."
+          : "Plan Mensual ($40.000). Apenas pagás, te damos tu código para crear tu complejo.";
+      planModal.classList.remove("hidden");
+      document.getElementById("planBuyerEmail").focus();
+    });
+
+    closePlanModalBtn.addEventListener("click", () => {
+      planModal.classList.add("hidden");
+    });
+
+    planCheckoutForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      planCheckoutError.classList.add("hidden");
+      const email = document.getElementById("planBuyerEmail").value.trim();
+
+      planPaySubmitBtn.disabled = true;
+      planPaySubmitBtn.textContent = "Conectando con Mercado Pago...";
+
+      try {
+        const res = await fetch("/api/plans/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, billingCycle: selectedBilling })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          planCheckoutError.textContent = data.error || "No se pudo iniciar el pago.";
+          planCheckoutError.classList.remove("hidden");
+          planPaySubmitBtn.disabled = false;
+          planPaySubmitBtn.textContent = "Pagar con Mercado Pago →";
+          return;
+        }
+        window.location.href = data.initPoint;
+      } catch {
+        planCheckoutError.textContent = "Error de conexión con el servidor.";
+        planCheckoutError.classList.remove("hidden");
+        planPaySubmitBtn.disabled = false;
+        planPaySubmitBtn.textContent = "Pagar con Mercado Pago →";
+      }
+    });
+  </script>
+</body>
+</html>

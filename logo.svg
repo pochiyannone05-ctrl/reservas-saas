@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <!-- Sombra sólida estilo entrada de cancha -->
+  <rect x="4" y="4" width="34" height="34" rx="5" fill="#161513" />
+  <!-- Fondo césped -->
+  <rect x="1.5" y="1.5" width="33" height="33" rx="5" fill="#1d6b3b" stroke="#161513" stroke-width="2.5" />
+  <!-- Líneas de cal de cancha -->
+  <line x1="18" y1="3" x2="18" y2="33" stroke="#f7f4ea" stroke-width="1.6" stroke-opacity="0.7" />
+  <circle cx="18" cy="18" r="6.5" stroke="#f7f4ea" stroke-width="1.6" stroke-opacity="0.7" />
+  <!-- Check amarillo de turno confirmado -->
+  <circle cx="27" cy="27" r="9.5" fill="#ffd23c" stroke="#161513" stroke-width="2.2" />
+  <path
+    d="M23 27.2L25.8 30L31.2 24.4"
+    stroke="#161513"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Superadmin — Suscripciones y Complejos | ReservaFácil</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
+        <span class="brand-name">ReservaFácil · Superadmin</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="precios.html" class="topbar-link">Precios</a>
+        <a href="admin.html" class="topbar-link">Panel Dueño</a>
+        <button type="button" class="topbar-link hidden" id="saLogoutBtn">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login Superadmin -->
+  <section class="container auth-wrapper" id="saAuthSection">
+    <div class="card auth-card" style="padding-top: 28px;">
+      <h2 style="font-size: 1.6rem; margin-bottom: 6px;">Panel de Plataforma</h2>
+      <p class="sidebar-desc">Ingresá tu clave de administrador general para ver tus suscripciones y complejos.</p>
+
+      <form id="saLoginForm" class="booking-form">
+        <div class="form-group">
+          <label for="saPassword">Contraseña Superadmin</label>
+          <input type="password" id="saPassword" placeholder="Por defecto: superadmin2026" required />
+        </div>
+        <p id="saLoginError" class="auth-error hidden"></p>
+        <button type="submit" class="btn-primary">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard Superadmin -->
+  <main class="container main-layout hidden" id="saDashboard">
+    <section class="admin-header">
+      <div>
+        <h1>Control de Suscripciones</h1>
+        <p class="business-meta">Ingresos, renovaciones, códigos de activación y complejos activos</p>
+      </div>
+      <button type="button" class="btn-export" id="saRefreshBtn">↻ Actualizar</button>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Complejos activos</span>
+        <strong class="kpi-value" id="kpiComplexes">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Suscripciones pagas</span>
+        <strong class="kpi-value kpi-success" id="kpiPaidSubs">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Facturación total</span>
+        <strong class="kpi-value kpi-success" id="kpiRevenue">$0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Por vencer (7 días)</span>
+        <strong class="kpi-value" id="kpiExpiring">0</strong>
+      </div>
+    </section>
+
+    <div class="admin-grid">
+      <div class="admin-main-col">
+        <!-- Tabla de suscripciones -->
+        <section class="card">
+          <div class="panel-header">
+            <h2>Suscripciones y Códigos</h2>
+            <select id="filterSubStatus" class="select-input">
+              <option value="all">Todos los estados</option>
+              <option value="used">Activos (en uso)</option>
+              <option value="paid">Pagos sin usar</option>
+              <option value="pending">Pendientes</option>
+            </select>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Email</th>
+                  <th>Plan</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th>Vence</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="subsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tabla de complejos -->
+        <section class="card">
+          <div class="panel-header">
+            <h2>Complejos registrados</h2>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Complejo</th>
+                  <th>Email dueño</th>
+                  <th>Mercado Pago</th>
+                  <th>Canchas</th>
+                  <th>Reservas</th>
+                  <th>Alta</th>
+                </tr>
+              </thead>
+              <tbody id="complexesTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Generar código manual -->
+      <aside class="admin-sidebar">
+        <section class="card">
+          <h2>Generar código manual</h2>
+          <p class="sidebar-desc">
+            Usalo si un cliente te pagó en efectivo/transferencia o le querés regalar un mes gratis.
+          </p>
+
+          <form id="manualCodeForm" class="booking-form">
+            <div class="form-group">
+              <label for="newCodeEmail">Email del dueño</label>
+              <input type="email" id="newCodeEmail" placeholder="dueño@complejo.com" required />
+            </div>
+
+            <div class="form-group">
+              <label for="newCodeCycle">Plan</label>
+              <select id="newCodeCycle" class="select-input">
+                <option value="monthly">Mensual (30 días)</option>
+                <option value="annual">Anual (12 meses)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="newCodeAmount">Monto cobrado ($)</label>
+              <input type="number" id="newCodeAmount" min="0" step="100" value="40000" required />
+            </div>
+
+            <button type="submit" class="btn-primary">Crear código de activación</button>
+            <p id="manualCodeResult" class="saved-msg hidden"></p>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="store.js"></script>
+  <script src="superadmin.js"></script>
+</body>
+</html>

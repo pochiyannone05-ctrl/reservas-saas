@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel del Dueño — ReservaFácil</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
+        <span class="brand-name">ReservaFácil · Panel Dueño</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="index.html" class="topbar-link" id="publicPageLink">Ver página pública →</a>
+        <button type="button" class="topbar-link hidden" id="logoutBtn">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Pantalla de Login / Registro del Dueño -->
+  <section class="container auth-wrapper" id="authSection">
+    <div class="card auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin">Iniciar sesión</button>
+        <button type="button" class="auth-tab" id="tabRegister">Registrar mi complejo</button>
+      </div>
+
+      <form id="loginForm" class="booking-form">
+        <div class="form-group">
+          <label for="loginEmail">Email del dueño</label>
+          <input
+            type="email"
+            id="loginEmail"
+            placeholder="Ej: admin@reservafacil.app"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Contraseña</label>
+          <input
+            type="password"
+            id="loginPassword"
+            placeholder="Mínimo 6 caracteres"
+            required
+          />
+        </div>
+        <p id="loginError" class="auth-error hidden"></p>
+        <button type="submit" class="btn-primary">Entrar al panel</button>
+        <button type="button" class="btn-secondary" id="demoLoginBtn" style="margin-top: 0;">
+          👀 Entrar al Panel Demo (1 clic)
+        </button>
+        <p class="secure-note">
+          ¿Primer ingreso al complejo demo? Usá <strong>admin@reservafacil.app</strong> y elegí tu contraseña.
+        </p>
+      </form>
+
+      <form id="registerForm" class="booking-form hidden">
+        <div class="form-group">
+          <label for="regBusinessName">Nombre del complejo</label>
+          <input
+            type="text"
+            id="regBusinessName"
+            placeholder="Ej: Canchas Norte"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="regAddress">Dirección</label>
+          <input
+            type="text"
+            id="regAddress"
+            placeholder="Ej: Av. Libertador 2200"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="regSlug">Link único (sin espacios)</label>
+          <input
+            type="text"
+            id="regSlug"
+            placeholder="Ej: canchas-norte"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input
+            type="email"
+            id="regEmail"
+            placeholder="tu@email.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Contraseña (mín. 6 caracteres)</label>
+          <input
+            type="password"
+            id="regPassword"
+            minlength="6"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="regActivationCode">Código de activación</label>
+          <input
+            type="text"
+            id="regActivationCode"
+            placeholder="Te lo enviamos al activar tu suscripción"
+            required
+          />
+        </div>
+        <p id="registerError" class="auth-error hidden"></p>
+        <button type="submit" class="btn-primary">Crear mi complejo</button>
+      </form>
+    </div>
+  </section>
+
+  <main class="container main-layout hidden" id="adminDashboard">
+    <!-- Encabezado del panel -->
+    <section class="admin-header">
+      <div>
+        <h1 id="adminBusinessName">Complejo Deportivo Los Amigos</h1>
+        <p class="business-meta">
+          Link público:
+          <code id="publicSlugUrl" class="share-code"></code>
+          <button type="button" class="btn-copy" id="copyPublicUrlBtn">Copiar</button>
+        </p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-export" id="openWizardBtn">🧭 Configurar paso a paso</button>
+        <button type="button" class="mp-connect-btn" id="connectMpBtn">
+          <span class="dot dot-selected"></span>
+          <span id="mpBtnText">Conectar mi Mercado Pago</span>
+        </button>
+        <button type="button" class="btn-release hidden" id="disconnectMpBtn">
+          Desvincular
+        </button>
+      </div>
+    </section>
+
+    <!-- Asistente paso a paso (Modal Wizard) -->
+    <div class="modal-backdrop hidden" id="wizardModal">
+      <div class="card wizard-card">
+        <div class="wizard-top">
+          <span class="wizard-badge" id="wizardStepBadge">Paso 1 de 4</span>
+          <button type="button" class="btn-release" id="closeWizardBtn">Cerrar</button>
+        </div>
+
+        <div class="wizard-progress">
+          <div class="wizard-progress-bar" id="wizardProgressBar" style="width: 25%;"></div>
+        </div>
+
+        <!-- Paso 1: Datos completos, horarios y tarifas -->
+        <div class="wizard-pane" id="wizardPane1">
+          <h2>Datos, horarios y tarifas</h2>
+          <p class="sidebar-desc">
+            Completá la información principal de tu complejo. Después podés editarla cuando quieras desde el panel.
+          </p>
+
+          <div class="booking-form">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizBusinessName">Nombre del complejo</label>
+                <input type="text" id="wizBusinessName" placeholder="Ej: Complejo Los Amigos" />
+              </div>
+              <div class="form-group">
+                <label for="wizAddress">Dirección</label>
+                <input type="text" id="wizAddress" placeholder="Ej: Av. San Martín 1450" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizSubtitle">Rubros / Bajada</label>
+                <input type="text" id="wizSubtitle" placeholder="Ej: Fútbol 5 y Pádel · Turnos online" />
+              </div>
+              <div class="form-group">
+                <label for="wizWhatsapp">WhatsApp del complejo</label>
+                <input type="tel" id="wizWhatsapp" placeholder="Ej: 5491155551234" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizOpenHour">Abre (hs)</label>
+                <select id="wizOpenHour" class="select-input"></select>
+              </div>
+              <div class="form-group">
+                <label for="wizCloseHour">Cierra (hs)</label>
+                <select id="wizCloseHour" class="select-input"></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizSlotDuration">Duración del turno</label>
+                <select id="wizSlotDuration" class="select-input">
+                  <option value="60">60 min (1 hora)</option>
+                  <option value="90">90 min (1h 30m)</option>
+                  <option value="120">120 min (2 horas)</option>
+                  <option value="180">180 min (3 horas)</option>
+                  <option value="240">240 min (4 horas)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="wizNightStartHour">Tarifa noche desde</label>
+                <select id="wizNightStartHour" class="select-input"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Días que abre el local</label>
+              <div class="open-days-grid" id="wizOpenDays">
+                <label class="day-toggle"><input type="checkbox" value="1" checked /><span>Lun</span></label>
+                <label class="day-toggle"><input type="checkbox" value="2" checked /><span>Mar</span></label>
+                <label class="day-toggle"><input type="checkbox" value="3" checked /><span>Mié</span></label>
+                <label class="day-toggle"><input type="checkbox" value="4" checked /><span>Jue</span></label>
+                <label class="day-toggle"><input type="checkbox" value="5" checked /><span>Vie</span></label>
+                <label class="day-toggle"><input type="checkbox" value="6" checked /><span>Sáb</span></label>
+                <label class="day-toggle"><input type="checkbox" value="0" checked /><span>Dom</span></label>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizDepositPercent">Seña para confirmar (%)</label>
+                <input type="number" id="wizDepositPercent" min="0" max="100" value="30" />
+              </div>
+              <div class="form-group">
+                <label for="wizCancellationPolicy">Política de cancelación</label>
+                <input type="text" id="wizCancellationPolicy" placeholder="Ej: Sin reintegro con menos de 6 hs." />
+              </div>
+            </div>
+          </div>
+
+          <div class="wizard-actions">
+            <span></span>
+            <button type="button" class="btn-primary wizard-next" id="wizNext1Btn">Guardar y seguir →</button>
+          </div>
+        </div>
+
+        <!-- Paso 2: Canchas y Extras -->
+        <div class="wizard-pane hidden" id="wizardPane2">
+          <h2>Tus canchas y adicionales</h2>
+          <p class="sidebar-desc">
+            Cargá todas tus canchas o salones, y opcionalmente extras como paletas, pelota o parrilla.
+          </p>
+
+          <div id="wizResourcesList" class="wiz-resources-list"></div>
+
+          <div class="booking-form wiz-add-res-box">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizResName">Nombre de cancha / espacio</label>
+                <input type="text" id="wizResName" placeholder="Ej: Cancha 2 · F5 Techada" />
+              </div>
+              <div class="form-group">
+                <label for="wizResDesc">Descripción breve</label>
+                <input type="text" id="wizResDesc" placeholder="Ej: Césped sintético · LED" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizResPrice">Precio día ($)</label>
+                <input type="number" id="wizResPrice" min="0" step="500" placeholder="20000" />
+              </div>
+              <div class="form-group">
+                <label for="wizResNightPrice">Precio noche ($)</label>
+                <input type="number" id="wizResNightPrice" min="0" step="500" placeholder="24000" />
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="wizAddResBtn" style="margin-top: 0;">
+              + Agregar cancha / espacio
+            </button>
+          </div>
+
+          <div class="booking-form wiz-add-res-box" style="margin-top: 16px;">
+            <div class="form-group">
+              <label for="wizExtraResource">Agregar adicional a una cancha</label>
+              <select id="wizExtraResource" class="select-input"></select>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="wizExtraName">Nombre del adicional</label>
+                <input type="text" id="wizExtraName" placeholder="Ej: Alquiler de paletas" />
+              </div>
+              <div class="form-group">
+                <label for="wizExtraPrice">Precio ($)</label>
+                <input type="number" id="wizExtraPrice" min="0" step="500" placeholder="3000" />
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" id="wizAddExtraBtn" style="margin-top: 0;">
+              + Agregar adicional a la cancha
+            </button>
+          </div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-release" id="wizBack2Btn">← Atrás</button>
+            <button type="button" class="btn-primary wizard-next" id="wizNext2Btn">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Paso 3: Conectar Mercado Pago -->
+        <div class="wizard-pane hidden" id="wizardPane3">
+          <h2>Conectá tu Mercado Pago</h2>
+          <p class="sidebar-desc">
+            Vinculá tu cuenta para que las señas de tus clientes entren directo a tu Mercado Pago sin intermediarios.
+          </p>
+
+          <div class="wizard-mp-box">
+            <p id="wizMpStatusText" style="margin-bottom: 14px; font-weight: 600;">
+              Todavía no conectaste tu cuenta.
+            </p>
+            <button type="button" class="mp-connect-btn" id="wizConnectMpBtn">
+              <span class="dot dot-selected"></span>
+              <span>Conectar mi Mercado Pago</span>
+            </button>
+          </div>
+
+          <div class="wizard-actions">
+            <button type="button" class="btn-release" id="wizBack3Btn">← Atrás</button>
+            <button type="button" class="btn-primary wizard-next" id="wizNext3Btn">Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- Paso 4: Link listo -->
+        <div class="wizard-pane hidden" id="wizardPane4">
+          <h2>¡Tu página ya está lista!</h2>
+          <p class="sidebar-desc">
+            Copiá este link y pegalo en tu biografía de Instagram o envialo por WhatsApp a tus jugadores.
+          </p>
+
+          <div class="wizard-link-box">
+            <code id="wizPublicUrl" class="share-code"></code>
+            <button type="button" class="btn-copy" id="wizCopyBtn">Copiar</button>
+          </div>
+
+          <div class="wizard-actions" style="margin-top: 20px;">
+            <a href="index.html" target="_blank" class="btn-export" id="wizPreviewLink" style="text-decoration: none;">
+              Ver mi página ↗
+            </a>
+            <button type="button" class="btn-primary wizard-next" id="wizFinishBtn">Finalizar y entrar al panel ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Métricas rápidas -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Turnos de la fecha</span>
+        <strong class="kpi-value" id="kpiTotalBookings">0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Señas cobradas</span>
+        <strong class="kpi-value kpi-success" id="kpiDeposits">$0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">A cobrar en el lugar</span>
+        <strong class="kpi-value" id="kpiRemaining">$0</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Bloqueos manuales</span>
+        <strong class="kpi-value" id="kpiManual">0</strong>
+      </div>
+    </section>
+
+    <!-- Vista de grilla visual -->
+    <section class="card">
+      <div class="panel-header">
+        <div>
+          <h2>Grilla visual de canchas</h2>
+          <p class="sidebar-desc" style="margin-bottom: 0;">
+            Hacé clic en un hueco libre para pre-cargar un bloqueo manual.
+          </p>
+        </div>
+        <div class="panel-filters">
+          <input type="date" id="filterDate" class="select-input" aria-label="Seleccionar fecha" />
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <div id="scheduleGridContainer"></div>
+      </div>
+    </section>
+
+    <div class="admin-grid">
+      <!-- Columna izquierda: Lista detallada + Gestión de canchas -->
+      <div class="admin-main-col">
+        <section class="card">
+          <div class="panel-header">
+            <h2>Detalle de reservas</h2>
+            <div class="panel-filters">
+              <select id="filterResource" class="select-input" aria-label="Filtrar por cancha"></select>
+              <button type="button" class="btn-export" id="exportDayBtn">↓ CSV Día</button>
+              <button type="button" class="btn-export" id="exportMonthBtn">↓ CSV Mes</button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Cancha</th>
+                  <th>Cliente / Nota</th>
+                  <th>Estado</th>
+                  <th>Seña</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Gestión de canchas / espacios -->
+        <section class="card">
+          <div class="panel-header">
+            <div>
+              <h2>Mis canchas y espacios</h2>
+              <p class="sidebar-desc" style="margin-bottom: 0;">
+                Configurá nombre, descripción, precio de día y precio nocturno.
+              </p>
+            </div>
+          </div>
+
+          <div id="resourcesManager" class="resources-manager"></div>
+
+          <form id="addResourceForm" class="add-resource-form">
+            <h3>Agregar nueva cancha o espacio</h3>
+            <div class="form-row-2" style="margin-bottom: 10px;">
+              <div class="form-group">
+                <label for="newResName">Nombre</label>
+                <input
+                  type="text"
+                  id="newResName"
+                  placeholder="Ej: Cancha 4 · Fútbol 7"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="newResDesc">Descripción breve</label>
+                <input
+                  type="text"
+                  id="newResDesc"
+                  placeholder="Ej: Césped sintético · Iluminación LED"
+                />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="newResPrice">Precio día ($)</label>
+                <input
+                  type="number"
+                  id="newResPrice"
+                  min="0"
+                  step="500"
+                  placeholder="Ej: 24000"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="newResNightPrice">Precio noche ($)</label>
+                <input
+                  type="number"
+                  id="newResNightPrice"
+                  min="0"
+                  step="500"
+                  placeholder="Ej: 28000"
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn-secondary" style="margin-top: 12px;">
+              + Agregar cancha / espacio
+            </button>
+          </form>
+        </section>
+
+        <!-- Extras y adicionales -->
+        <section class="card">
+          <div class="panel-header">
+            <div>
+              <h2>Extras y adicionales</h2>
+              <p class="sidebar-desc" style="margin-bottom: 0;">
+                Opcionales que el cliente puede sumar al turno (ej: paletas, pelota, parrilla).
+              </p>
+            </div>
+          </div>
+
+          <div id="extrasManager" class="extras-manager"></div>
+
+          <form id="addExtraForm" class="add-resource-form">
+            <div class="form-group" style="margin-bottom: 10px;">
+              <label for="newExtraResource">Cancha / Espacio</label>
+              <select id="newExtraResource" class="select-input" required></select>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="newExtraName">Nombre del adicional</label>
+                <input
+                  type="text"
+                  id="newExtraName"
+                  placeholder="Ej: Alquiler de paletas"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="newExtraPrice">Precio ($)</label>
+                <input
+                  type="number"
+                  id="newExtraPrice"
+                  min="0"
+                  step="500"
+                  placeholder="Ej: 3000"
+                  required
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn-secondary" style="margin-top: 12px;">
+              + Agregar adicional
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Columna derecha: Bloqueo manual / recurrente + Configuración -->
+      <aside class="admin-sidebar">
+        <section class="card">
+          <h2>Bloquear horario o turno fijo</h2>
+          <p class="sidebar-desc">
+            Bloqueá un turno puntual o repetilo todas las semanas para clientes fijos.
+          </p>
+
+          <form id="manualBlockForm" class="booking-form">
+            <div class="form-group">
+              <label for="blockResource">Cancha / Espacio</label>
+              <select id="blockResource" class="select-input" required></select>
+            </div>
+
+            <div class="form-group">
+              <label>Horarios (podés elegir varios)</label>
+              <div id="blockTimesGrid" class="block-times-grid"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="blockWeeks">Repetición semanal</label>
+              <select id="blockWeeks" class="select-input">
+                <option value="1">Solo esta fecha</option>
+                <option value="4">Fijo 1 mes (4 semanas)</option>
+                <option value="8">Fijo 2 meses (8 semanas)</option>
+                <option value="12">Fijo 3 meses (12 semanas)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="blockNote">Nombre o nota</label>
+              <input
+                type="text"
+                id="blockNote"
+                placeholder="Ej: Turno fijo Lucas (efectivo)"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-primary">Bloquear horario</button>
+            <p id="blockFeedbackMsg" class="saved-msg hidden"></p>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Cerrar día o mantenimiento</h2>
+          <p class="sidebar-desc">
+            Bloqueá todo el complejo o una cancha puntual para la fecha seleccionada (ej: lluvia, feriado o refacción).
+          </p>
+
+          <form id="closureForm" class="booking-form">
+            <div class="form-group">
+              <label for="closureResource">Aplica a</label>
+              <select id="closureResource" class="select-input"></select>
+            </div>
+
+            <div class="form-group">
+              <label for="closureReason">Motivo</label>
+              <input
+                type="text"
+                id="closureReason"
+                placeholder="Ej: Cerrado por lluvia"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-secondary" style="margin-top: 0;">
+              Marcar como cerrado / fuera de servicio
+            </button>
+          </form>
+
+          <div id="closuresList" class="closures-list"></div>
+        </section>
+
+        <section class="card">
+          <h2>Datos, horarios y tarifas</h2>
+          <p class="sidebar-desc">
+            Todo lo que guardes acá se actualiza al instante en tu página pública.
+          </p>
+
+          <form id="settingsForm" class="booking-form">
+            <div class="form-group">
+              <label for="cfgBusinessName">Nombre del complejo</label>
+              <input type="text" id="cfgBusinessName" required />
+            </div>
+
+            <div class="form-group">
+              <label for="cfgAddress">Dirección</label>
+              <input type="text" id="cfgAddress" required />
+            </div>
+
+            <div class="form-group">
+              <label for="cfgSubtitle">Rubros / Bajada</label>
+              <input type="text" id="cfgSubtitle" placeholder="Ej: Fútbol 5 y Pádel · Turnos online" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="cfgOpenHour">Abre (hs)</label>
+                <select id="cfgOpenHour" class="select-input"></select>
+              </div>
+              <div class="form-group">
+                <label for="cfgCloseHour">Cierra (hs)</label>
+                <select id="cfgCloseHour" class="select-input"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Días que abre el local</label>
+              <div class="open-days-grid" id="cfgOpenDays">
+                <label class="day-toggle"><input type="checkbox" value="1" checked /><span>Lun</span></label>
+                <label class="day-toggle"><input type="checkbox" value="2" checked /><span>Mar</span></label>
+                <label class="day-toggle"><input type="checkbox" value="3" checked /><span>Mié</span></label>
+                <label class="day-toggle"><input type="checkbox" value="4" checked /><span>Jue</span></label>
+                <label class="day-toggle"><input type="checkbox" value="5" checked /><span>Vie</span></label>
+                <label class="day-toggle"><input type="checkbox" value="6" checked /><span>Sáb</span></label>
+                <label class="day-toggle"><input type="checkbox" value="0" checked /><span>Dom</span></label>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="cfgSlotDuration">Duración del turno</label>
+                <select id="cfgSlotDuration" class="select-input">
+                  <option value="60">60 min (1 hora)</option>
+                  <option value="90">90 min (1h 30m)</option>
+                  <option value="120">120 min (2 horas)</option>
+                  <option value="180">180 min (3 horas)</option>
+                  <option value="240">240 min (4 horas)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cfgNightStartHour">Tarifa noche desde</label>
+                <select id="cfgNightStartHour" class="select-input"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cfgDepositPercent">Seña para reservar (%)</label>
+              <input
+                type="number"
+                id="cfgDepositPercent"
+                min="0"
+                max="100"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="cfgWhatsapp">WhatsApp del complejo</label>
+              <input
+                type="tel"
+                id="cfgWhatsapp"
+                placeholder="Ej: 5491155551234"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="cfgCancellationPolicy">Política de cancelación</label>
+              <input
+                type="text"
+                id="cfgCancellationPolicy"
+                placeholder="Ej: La seña no se reintegra con menos de 6 hs."
+              />
+            </div>
+
+            <button type="submit" class="btn-primary">Guardar configuración</button>
+            <p id="settingsSavedMsg" class="saved-msg hidden">✓ Cambios guardados en la página pública</p>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
