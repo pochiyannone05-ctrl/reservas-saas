@@ -52,6 +52,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -63,6 +64,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 ::selection {
@@ -2557,5 +2559,224 @@ button.topbar-link {
 @media (max-width: 600px) {
   .usecases-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   Ajustes específicos para celular (<= 640px)
+   ========================================================= */
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .card {
+    padding: 18px 16px;
+  }
+
+  .topbar {
+    padding: 10px 0;
+  }
+
+  .topbar-actions {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .topbar-link,
+  button.topbar-link {
+    padding: 6px 9px;
+    font-size: 0.68rem;
+  }
+
+  /* Hero página pública */
+  .business-header {
+    padding: 20px 16px;
+    gap: 14px;
+  }
+
+  .business-header::before,
+  .business-header::after {
+    display: none;
+  }
+
+  .business-info {
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .business-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+
+  .business-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .deposit-note {
+    width: 100%;
+    padding: 10px 14px;
+  }
+
+  /* Canchas en celular */
+  .resource-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .resource-title {
+    font-size: 1.12rem;
+  }
+
+  /* Selector de días horizontal deslizable */
+  .date-strip {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .date-btn {
+    flex: 0 0 64px;
+    scroll-snap-align: start;
+  }
+
+  /* Grilla de horarios */
+  .slots-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .slot-btn {
+    padding: 11px 4px;
+    font-size: 0.9rem;
+  }
+
+  /* Ticket resumen */
+  .summary-card h2 {
+    margin: 0 -16px 16px;
+    padding: 12px 16px;
+    font-size: 1.3rem;
+  }
+
+  .summary-card h2::after {
+    display: none;
+  }
+
+  .summary-details::before {
+    left: -29px;
+  }
+
+  .summary-details::after {
+    right: -29px;
+  }
+
+  /* Evita zoom automático en iOS al tocar inputs */
+  .form-group input,
+  .select-input,
+  .resource-edit-grid input,
+  .add-resource-form input {
+    font-size: 16px;
+  }
+
+  /* Panel del dueño */
+  .admin-header {
+    padding: 18px 16px;
+  }
+
+  .admin-header h1 {
+    font-size: 1.85rem;
+  }
+
+  .admin-header .topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .kpi-card {
+    padding: 14px;
+  }
+
+  .kpi-value {
+    font-size: 1.45rem;
+  }
+
+  .open-days-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .wizard-card {
+    padding: 16px;
+  }
+
+  .wizard-actions {
+    flex-wrap: wrap;
+  }
+
+  .wizard-next {
+    width: 100%;
+  }
+
+  /* Landing / Precios */
+  .landing-hero {
+    padding: 48px 0 54px;
+  }
+
+  .landing-hero h1 {
+    font-size: 2.35rem;
+  }
+
+  .landing-lead {
+    font-size: 0.98rem;
+  }
+
+  .hero-cta,
+  .hero-cta-sec {
+    width: 100%;
+  }
+
+  .hero-stats {
+    width: 100%;
+    margin-top: 32px;
+  }
+
+  .section-heading h2 {
+    font-size: 2.1rem;
+  }
+
+  .pricing-card {
+    padding: 0 18px 20px;
+  }
+
+  .pricing-header {
+    margin: 0 -18px;
+    padding: 16px 18px 14px;
+  }
+
+  .pricing-header h3 {
+    font-size: 2.1rem;
+  }
+
+  .popular-badge {
+    right: 8px;
+    top: -15px;
+    font-size: 0.8rem;
+  }
+
+  .mini-grid-preview {
+    grid-template-columns: 44px repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .mini-grid-preview span {
+    font-size: 0.58rem;
+    padding: 0 3px;
   }
 }
