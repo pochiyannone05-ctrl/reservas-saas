@@ -32,12 +32,36 @@ app.get("/precios", (req, res) => {
   res.sendFile(path.join(__dirname, "precios.html"));
 });
 
+app.get("/precios.html", (req, res) => {
+  const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+  res.redirect(301, `/precios${qs}`);
+});
+
 app.get("/terminos", (req, res) => {
   res.sendFile(path.join(__dirname, "terminos.html"));
 });
 
+app.get("/terminos.html", (req, res) => {
+  res.redirect(301, "/terminos");
+});
+
 app.get("/superadmin", (req, res) => {
   res.sendFile(path.join(__dirname, "superadmin.html"));
+});
+
+app.get("/superadmin.html", (req, res) => {
+  res.redirect(301, "/superadmin");
+});
+
+app.get("/index.html", (req, res) => {
+  const params = new URLSearchParams(req.query);
+  const slug = params.get("slug");
+  if (slug) {
+    params.delete("slug");
+    const qs = params.toString();
+    return res.redirect(301, `/${encodeURIComponent(slug)}${qs ? `?${qs}` : ""}`);
+  }
+  res.redirect(301, "/");
 });
 
 app.use(express.static(path.join(__dirname)));
@@ -298,7 +322,7 @@ app.post("/api/plans/checkout", async (req, res) => {
           transaction_amount: plan.amount,
           currency_id: "ARS"
         },
-        back_url: `${process.env.PUBLIC_URL}/admin.html?plan=ok&ref=${prefRef}`,
+        back_url: `${process.env.PUBLIC_URL}/panel?plan=ok&ref=${prefRef}`,
         status: "pending"
       })
     });
@@ -586,7 +610,7 @@ app.get("/api/mp/connect", (req, res) => {
 app.get("/api/mp/callback", async (req, res) => {
   try {
     const { code, state: complexId } = req.query;
-    if (!code || !complexId) return res.redirect("/admin.html?mp=error");
+    if (!code || !complexId) return res.redirect("/panel?mp=error");
 
     const tokenRes = await fetch("https://api.mercadopago.com/oauth/token", {
       method: "POST",
@@ -603,7 +627,7 @@ app.get("/api/mp/callback", async (req, res) => {
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
       console.error("Error OAuth MP:", tokenData);
-      return res.redirect("/admin.html?mp=error");
+      return res.redirect("/panel?mp=error");
     }
 
     const expiresAt = tokenData.expires_in
@@ -620,10 +644,10 @@ app.get("/api/mp/callback", async (req, res) => {
       })
       .eq("id", complexId);
 
-    res.redirect("/admin.html?mp=conectado");
+    res.redirect("/panel?mp=conectado");
   } catch (err) {
     console.error("Error en /api/mp/callback:", err);
-    res.redirect("/admin.html?mp=error");
+    res.redirect("/panel?mp=error");
   }
 });
 
@@ -795,7 +819,9 @@ app.post("/api/bookings/checkout", async (req, res) => {
       accessToken: complex.mp_access_token
     });
 
-    const slugParam = complex.slug ? `&slug=${encodeURIComponent(complex.slug)}` : "";
+    const baseReturnUrl = complex.slug
+      ? `${process.env.PUBLIC_URL}/${encodeURIComponent(complex.slug)}`
+      : `${process.env.PUBLIC_URL}/`;
     const preference = new Preference(ownerMpClient);
     const prefResponse = await preference.create({
       body: {
@@ -809,9 +835,9 @@ app.post("/api/bookings/checkout", async (req, res) => {
         ],
         external_reference: groupRef,
         back_urls: {
-          success: `${process.env.PUBLIC_URL}/index.html?pago=ok${slugParam}`,
-          failure: `${process.env.PUBLIC_URL}/index.html?pago=error${slugParam}`,
-          pending: `${process.env.PUBLIC_URL}/index.html?pago=pendiente${slugParam}`
+          success: `${baseReturnUrl}?pago=ok`,
+          failure: `${baseReturnUrl}?pago=error`,
+          pending: `${baseReturnUrl}?pago=pendiente`
         },
         auto_return: "approved",
         notification_url: `${process.env.PUBLIC_URL}/api/mp/webhook?complexId=${complexId}`
@@ -1271,6 +1297,14 @@ app.delete("/api/superadmin/codes/:id", requireSuperAdminAuth, async (req, res) 
     console.error("Delete code error:", err);
     res.status(500).json({ error: "No se pudo eliminar el código" });
   }
+});
+
+app.get("/:slug", (req, res, next) => {
+  const { slug } = req.params;
+  if (!slug || slug.includes(".") || slug === "api") {
+    return next();
+  }
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.listen(PORT, () => {

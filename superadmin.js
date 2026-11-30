@@ -156,8 +156,8 @@ function renderComplexesTable() {
       <td>
         <div class="client-cell">
           <strong></strong>
-          <a href="index.html?slug=${encodeURIComponent(cx.slug)}" target="_blank" class="client-phone">
-            /?slug=${cx.slug} ↗
+          <a href="/${encodeURIComponent(cx.slug)}" target="_blank" class="client-phone">
+            /${cx.slug} ↗
           </a>
         </div>
       </td>

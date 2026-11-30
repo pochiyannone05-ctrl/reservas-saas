@@ -1,5 +1,10 @@
 const urlParams = new URLSearchParams(window.location.search);
-const COMPLEX_SLUG = urlParams.get("slug") || "los-amigos";
+const pathParts = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
+const pathSlug =
+  pathParts.length === 1 && pathParts[0] && !pathParts[0].includes(".")
+    ? decodeURIComponent(pathParts[0])
+    : "";
+const COMPLEX_SLUG = urlParams.get("slug") || pathSlug || "los-amigos";
 
 let complex = null;
 let resources = [];

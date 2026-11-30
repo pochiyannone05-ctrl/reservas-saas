@@ -595,9 +595,9 @@ function renderMpButton() {
 function renderSettingsForm() {
   if (!complex) return;
   adminBusinessName.textContent = complex.business_name;
-  const publicUrl = `${window.location.origin}/index.html?slug=${encodeURIComponent(complex.slug)}`;
+  const publicUrl = `${window.location.origin}/${encodeURIComponent(complex.slug)}`;
   publicSlugUrl.textContent = publicUrl;
-  publicPageLink.href = `index.html?slug=${encodeURIComponent(complex.slug)}`;
+  publicPageLink.href = `/${encodeURIComponent(complex.slug)}`;
 
   cfgBusinessName.value = complex.business_name;
   cfgAddress.value = complex.address;
@@ -1006,9 +1006,9 @@ function populateWizardFields() {
     wizConnectMpBtn.querySelector("span:last-child").textContent = "Conectar mi Mercado Pago";
   }
 
-  const publicUrl = `${window.location.origin}/index.html?slug=${encodeURIComponent(complex.slug)}`;
+  const publicUrl = `${window.location.origin}/${encodeURIComponent(complex.slug)}`;
   wizPublicUrl.textContent = publicUrl;
-  wizPreviewLink.href = `index.html?slug=${encodeURIComponent(complex.slug)}`;
+  wizPreviewLink.href = `/${encodeURIComponent(complex.slug)}`;
 }
 
 function openWizard(step = 1) {
