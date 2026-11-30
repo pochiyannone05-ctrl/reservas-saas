@@ -2616,14 +2616,22 @@ button.topbar-link {
 
   .topbar-actions {
     gap: 4px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topbar-actions::-webkit-scrollbar {
+    display: none;
   }
 
   .topbar-link,
   button.topbar-link {
-    padding: 6px 9px;
-    font-size: 0.68rem;
+    padding: 5px 7px;
+    font-size: 0.62rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Hero página pública */
