@@ -2780,3 +2780,68 @@ button.topbar-link {
     padding: 0 3px;
   }
 }
+
+/* ==========================================
+   Toast de notificaciones en Panel Dueño
+   ========================================== */
+.toast-container {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.toast-card {
+  pointer-events: auto;
+  background: #fef08a;
+  color: #1c1917;
+  border: 2px solid #1c1917;
+  box-shadow: 4px 4px 0 #1c1917;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  animation: toastSlideIn 0.22s ease-out;
+}
+
+.toast-body strong {
+  display: block;
+  font-size: 0.92rem;
+  margin-bottom: 3px;
+}
+
+.toast-body p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.toast-close {
+  background: #fff;
+  color: #1c1917;
+  border: 1.5px solid #1c1917;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

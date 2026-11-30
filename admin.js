@@ -8,10 +8,13 @@ let extras = [];
 let bookings = [];
 let closures = [];
 let selectedBlockTimes = [];
+let knownPaidBookingIds = null;
 
 const authSection = document.getElementById("authSection");
 const adminDashboard = document.getElementById("adminDashboard");
 const publicPageLink = document.getElementById("publicPageLink");
+const enableNotifBtn = document.getElementById("enableNotifBtn");
+const toastContainer = document.getElementById("toastContainer");
 const logoutBtn = document.getElementById("logoutBtn");
 const tabLogin = document.getElementById("tabLogin");
 const tabRegister = document.getElementById("tabRegister");
@@ -107,16 +110,140 @@ filterDate.value = getTodayKey();
 
 function showAuthScreen() {
   authToken = "";
+  knownPaidBookingIds = null;
   localStorage.removeItem(TOKEN_KEY);
   authSection.classList.remove("hidden");
   adminDashboard.classList.add("hidden");
   logoutBtn.classList.add("hidden");
+  if (enableNotifBtn) enableNotifBtn.classList.add("hidden");
 }
 
 function showDashboard() {
   authSection.classList.add("hidden");
   adminDashboard.classList.remove("hidden");
   logoutBtn.classList.remove("hidden");
+  updateNotifButtonState();
+}
+
+function updateNotifButtonState() {
+  if (!enableNotifBtn) return;
+  if (!("Notification" in window) || Notification.permission === "denied") {
+    enableNotifBtn.classList.add("hidden");
+    return;
+  }
+  if (Notification.permission === "granted") {
+    enableNotifBtn.textContent = "🔔 Alertas activas";
+    enableNotifBtn.classList.remove("hidden");
+  } else {
+    enableNotifBtn.textContent = "🔔 Activar alertas";
+    enableNotifBtn.classList.remove("hidden");
+  }
+}
+
+function playBookingChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [660, 880].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.12);
+      gain.gain.setValueAtTime(0.12, now + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.12);
+      osc.stop(now + i * 0.12 + 0.26);
+    });
+  } catch {
+    // Ignorar si el navegador bloquea audio antes de interacción
+  }
+}
+
+function showBookingToast(title, detail) {
+  if (!toastContainer) return;
+  const card = document.createElement("div");
+  card.className = "toast-card";
+
+  const body = document.createElement("div");
+  body.className = "toast-body";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  const p = document.createElement("p");
+  p.textContent = detail;
+  body.appendChild(strong);
+  body.appendChild(p);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "toast-close";
+  closeBtn.setAttribute("aria-label", "Cerrar");
+  closeBtn.textContent = "✕";
+
+  const remove = () => card.remove();
+  closeBtn.addEventListener("click", remove);
+
+  card.appendChild(body);
+  card.appendChild(closeBtn);
+  toastContainer.appendChild(card);
+  setTimeout(remove, 12000);
+}
+
+function notifyNewPaidBookings(latestBookings) {
+  const paidRows = (latestBookings || []).filter((b) => b.status === "paid");
+  if (knownPaidBookingIds === null) {
+    knownPaidBookingIds = new Set(paidRows.map((b) => b.id));
+    return;
+  }
+
+  const newlyPaid = paidRows.filter((b) => !knownPaidBookingIds.has(b.id));
+  if (newlyPaid.length === 0) return;
+
+  newlyPaid.forEach((b) => knownPaidBookingIds.add(b.id));
+
+  // Agrupar por reserva (si reservó varios horarios juntos comparten mp_preference_id)
+  const groups = new Map();
+  newlyPaid.forEach((b) => {
+    const key = b.mp_preference_id || b.id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(b);
+  });
+
+  groups.forEach((rows) => {
+    const first = rows[0];
+    const resObj = getResourceObj(first.resource_id);
+    const resName = resObj ? resObj.name : "Espacio";
+    const times = rows.map((r) => r.time_slot).sort().join(", ");
+    const deposit = rows.reduce((acc, r) => acc + Number(r.deposit_amount || 0), 0);
+    const title = "💰 Nueva seña recibida";
+    const detail = `${first.client_name || "Cliente"} · ${resName} · ${first.date_key} (${times})${deposit > 0 ? ` · Seña $${deposit.toLocaleString("es-AR")}` : ""}`;
+
+    showBookingToast(title, detail);
+    playBookingChime();
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body: detail, icon: "logo.svg" });
+      } catch {
+        // Ignorar si no está disponible
+      }
+    }
+  });
+}
+
+if (enableNotifBtn) {
+  enableNotifBtn.addEventListener("click", async () => {
+    if (!("Notification" in window)) return;
+    const perm = await Notification.requestPermission();
+    updateNotifButtonState();
+    if (perm === "granted") {
+      showBookingToast("🔔 Alertas activadas", "Vas a recibir un aviso cada vez que señen un turno.");
+      playBookingChime();
+    }
+  });
 }
 
 async function apiFetch(url, options = {}) {
@@ -163,6 +290,14 @@ async function fetchAdminData(isBackground = false) {
     extras = data.extras;
     bookings = data.bookings;
     closures = data.closures;
+
+    if (isBackground) {
+      notifyNewPaidBookings(bookings);
+    } else {
+      knownPaidBookingIds = new Set(
+        (bookings || []).filter((b) => b.status === "paid").map((b) => b.id)
+      );
+    }
 
     showDashboard();
     if (isBackground) {

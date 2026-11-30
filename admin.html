@@ -21,6 +21,7 @@
         <span class="brand-name">ReservaFácil · Panel Dueño</span>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="topbar-link hidden" id="enableNotifBtn">🔔 Activar alertas</button>
         <a href="index.html" class="topbar-link" id="publicPageLink">Ver página pública →</a>
         <button type="button" class="topbar-link hidden" id="logoutBtn">Cerrar sesión</button>
       </div>
@@ -707,6 +708,8 @@
       </aside>
     </div>
   </main>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="store.js"></script>
   <script src="admin.js"></script>
