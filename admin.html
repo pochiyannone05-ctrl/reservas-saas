@@ -16,11 +16,7 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
-        <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
-        <span class="brand-name">ReservaFácil · Panel Dueño</span>
-      </div>
-      <div class="topbar-actions">
+      <div class="topbar-left">
         <div class="notif-wrapper hidden" id="notifWrapper">
           <button type="button" class="topbar-link notif-bell-btn" id="notifBellBtn" aria-label="Notificaciones">
             🔔 <span class="notif-badge hidden" id="notifBadge">0</span>
@@ -28,13 +24,22 @@
           <div class="notif-dropdown hidden" id="notifDropdown">
             <div class="notif-dropdown-header">
               <strong>Historial de señas</strong>
-              <button type="button" class="notif-enable-btn hidden" id="enableNotifBtn">Activar alertas</button>
+              <div class="notif-header-btns">
+                <button type="button" class="notif-enable-btn hidden" id="enableNotifBtn">Activar alertas</button>
+                <button type="button" class="notif-clear-btn hidden" id="clearNotifBtn">Limpiar</button>
+              </div>
             </div>
             <div class="notif-list" id="notifHistoryList">
               <p class="notif-empty">Todavía no hay señas registradas.</p>
             </div>
           </div>
         </div>
+        <div class="brand">
+          <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
+          <span class="brand-name">ReservaFácil · Panel Dueño</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
         <a href="index.html" class="topbar-link" id="publicPageLink">Ver página pública →</a>
         <button type="button" class="topbar-link hidden" id="logoutBtn">Cerrar sesión</button>
       </div>

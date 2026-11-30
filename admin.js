@@ -19,6 +19,7 @@ const notifBadge = document.getElementById("notifBadge");
 const notifDropdown = document.getElementById("notifDropdown");
 const notifHistoryList = document.getElementById("notifHistoryList");
 const enableNotifBtn = document.getElementById("enableNotifBtn");
+const clearNotifBtn = document.getElementById("clearNotifBtn");
 const wizEnableNotifBtn = document.getElementById("wizEnableNotifBtn");
 const wizNotifStatusText = document.getElementById("wizNotifStatusText");
 const toastContainer = document.getElementById("toastContainer");
@@ -200,11 +201,35 @@ function saveSeenNotifKeys(keysSet) {
   }
 }
 
+function getDismissedNotifStorageKey() {
+  return complex?.id ? `rf_dismissed_notifs_${complex.id}` : "rf_dismissed_notifs";
+}
+
+function getDismissedNotifKeys() {
+  try {
+    const raw = localStorage.getItem(getDismissedNotifStorageKey());
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDismissedNotifKeys(keysSet) {
+  try {
+    const arr = Array.from(keysSet).slice(-200);
+    localStorage.setItem(getDismissedNotifStorageKey(), JSON.stringify(arr));
+  } catch {
+    // Ignorar error de almacenamiento
+  }
+}
+
 function getGroupedPaidHistory(latestBookings) {
   const paidRows = (latestBookings || []).filter((b) => b.status === "paid");
+  const dismissedKeys = getDismissedNotifKeys();
   const groups = new Map();
   paidRows.forEach((b) => {
     const key = String(b.mp_preference_id || b.id);
+    if (dismissedKeys.has(key)) return;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(b);
   });
@@ -263,10 +288,13 @@ function renderNotificationHistory(markAllSeen = false) {
   }
 
   notifHistoryList.innerHTML = "";
+  if (clearNotifBtn) {
+    clearNotifBtn.classList.toggle("hidden", items.length === 0);
+  }
   if (items.length === 0) {
     const empty = document.createElement("p");
     empty.className = "notif-empty";
-    empty.textContent = "Todavía no hay señas registradas.";
+    empty.textContent = "Todavía no hay señas en el historial.";
     notifHistoryList.appendChild(empty);
     return;
   }
@@ -279,11 +307,29 @@ function renderNotificationHistory(markAllSeen = false) {
     top.className = "notif-item-top";
     const strong = document.createElement("strong");
     strong.textContent = `💰 ${item.clientName}`;
+
+    const meta = document.createElement("div");
+    meta.className = "notif-item-meta";
     const timeEl = document.createElement("span");
     timeEl.className = "notif-item-time";
     timeEl.textContent = formatNotifTimestamp(item.createdAt);
+    const dismissBtn = document.createElement("button");
+    dismissBtn.type = "button";
+    dismissBtn.className = "notif-item-dismiss";
+    dismissBtn.setAttribute("aria-label", "Quitar del historial");
+    dismissBtn.textContent = "✕";
+    dismissBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dismissed = getDismissedNotifKeys();
+      dismissed.add(item.key);
+      saveDismissedNotifKeys(dismissed);
+      renderNotificationHistory();
+    });
+    meta.appendChild(timeEl);
+    meta.appendChild(dismissBtn);
+
     top.appendChild(strong);
-    top.appendChild(timeEl);
+    top.appendChild(meta);
 
     const p = document.createElement("p");
     p.textContent = `${item.resName} · ${item.dateKey} (${item.times})${
@@ -293,6 +339,22 @@ function renderNotificationHistory(markAllSeen = false) {
     row.appendChild(top);
     row.appendChild(p);
     notifHistoryList.appendChild(row);
+  });
+}
+
+if (clearNotifBtn) {
+  clearNotifBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const items = getGroupedPaidHistory(bookings);
+    const dismissed = getDismissedNotifKeys();
+    const seen = getSeenNotifKeys();
+    items.forEach((item) => {
+      dismissed.add(item.key);
+      seen.add(item.key);
+    });
+    saveDismissedNotifKeys(dismissed);
+    saveSeenNotifKeys(seen);
+    renderNotificationHistory();
   });
 }
 
