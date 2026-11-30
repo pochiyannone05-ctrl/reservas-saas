@@ -2631,9 +2631,21 @@ button.topbar-link {
   }
 
   /* Hero página pública */
+  .main-layout,
+  .booking-grid,
+  .booking-grid > *,
+  .booking-steps,
+  .booking-summary,
+  .step-card,
+  .summary-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .business-header {
     padding: 20px 16px;
     gap: 14px;
+    max-width: 100%;
   }
 
   .business-header::before,
@@ -2675,6 +2687,9 @@ button.topbar-link {
   /* Selector de días horizontal deslizable */
   .date-strip {
     display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     gap: 8px;
     padding-bottom: 6px;
@@ -2683,19 +2698,21 @@ button.topbar-link {
   }
 
   .date-btn {
-    flex: 0 0 64px;
+    flex: 0 0 60px;
     scroll-snap-align: start;
   }
 
   /* Grilla de horarios */
   .slots-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
+    width: 100%;
   }
 
   .slot-btn {
-    padding: 11px 4px;
-    font-size: 0.9rem;
+    padding: 10px 4px;
+    font-size: 0.84rem;
+    min-width: 0;
   }
 
   /* Ticket resumen */
