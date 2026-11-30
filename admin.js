@@ -1343,6 +1343,20 @@ if (demoSimulateIncomingBtn) {
   });
 }
 
+let isSwitchingDemoView = false;
+const demoPlayerLink = document.querySelector('#adminDemoBanner a[href="/demo-club"]');
+if (demoPlayerLink) {
+  demoPlayerLink.addEventListener("click", () => {
+    isSwitchingDemoView = true;
+  });
+}
+
+window.addEventListener("pagehide", () => {
+  if (complex?.slug === "demo-club" && !isSwitchingDemoView && navigator.sendBeacon) {
+    navigator.sendBeacon("/api/demo/reset");
+  }
+});
+
 logoutBtn.addEventListener("click", () => {
   showAuthScreen();
 });

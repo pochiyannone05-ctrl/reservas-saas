@@ -152,6 +152,116 @@ function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
+const DEMO_CLUB_DEFAULTS = {
+  business_name: "Complejo Demo · Club Central",
+  subtitle: "Fútbol 5 y Pádel · Turnos online de ejemplo",
+  address: "Av. del Libertador 1200",
+  open_hour: 9,
+  close_hour: 23,
+  open_days: [0, 1, 2, 3, 4, 5, 6],
+  slot_duration: 60,
+  night_start_hour: 18,
+  deposit_percent: 30,
+  whatsapp: "5491155551234",
+  cancellation_policy: "La seña no se reintegra cancelando con menos de 6 hs de anticipación."
+};
+
+async function seedDemoBookingsForToday(complexId, resRows) {
+  if (!resRows || resRows.length === 0) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const r1 = resRows[0];
+  const r2 = resRows[1] || resRows[0];
+  const r3 = resRows[2] || resRows[0];
+  await supabase.from("bookings").insert([
+    {
+      complex_id: complexId,
+      resource_id: r2.id,
+      date_key: today,
+      time_slot: "18:00",
+      client_name: "Mateo Gómez",
+      client_phone: "11 5432-8810",
+      balance_method: "Transferencia",
+      status: "paid",
+      deposit_amount: Math.round(Number(r2.night_price || r2.price) * 0.3),
+      total_amount: Number(r2.night_price || r2.price)
+    },
+    {
+      complex_id: complexId,
+      resource_id: r1.id,
+      date_key: today,
+      time_slot: "19:00",
+      client_name: "Lucas Fernández",
+      client_phone: "11 6201-3345",
+      balance_method: "Efectivo",
+      extras_json: ["Pelota y pecheras"],
+      status: "paid",
+      deposit_amount: Math.round((Number(r1.night_price || r1.price) + 2000) * 0.3),
+      total_amount: Number(r1.night_price || r1.price) + 2000
+    },
+    {
+      complex_id: complexId,
+      resource_id: r3.id,
+      date_key: today,
+      time_slot: "20:00",
+      client_name: "Turno fijo Los Pibes",
+      client_phone: "Turno fijo semanal",
+      status: "manual",
+      deposit_amount: 0,
+      total_amount: Number(r3.night_price || r3.price)
+    },
+    {
+      complex_id: complexId,
+      resource_id: r3.id,
+      date_key: today,
+      time_slot: "21:00",
+      client_name: "Sofía Martínez",
+      client_phone: "11 3981-2244",
+      balance_method: "Efectivo",
+      extras_json: ["Alquiler de paletas"],
+      status: "paid",
+      deposit_amount: Math.round((Number(r3.night_price || r3.price) + 3000) * 0.3),
+      total_amount: Number(r3.night_price || r3.price) + 3000
+    }
+  ]);
+}
+
+async function seedDemoResourcesAndExtras(complexId) {
+  const { data: resRows } = await supabase
+    .from("resources")
+    .insert([
+      {
+        complex_id: complexId,
+        name: "Cancha 1 · Fútbol 5 Techada",
+        description: "Césped sintético profesional · Iluminación LED",
+        price: 24000,
+        night_price: 28000
+      },
+      {
+        complex_id: complexId,
+        name: "Cancha 2 · Fútbol 5 Descubierta",
+        description: "Césped sintético · Ideal tarde/noche",
+        price: 20000,
+        night_price: 24000
+      },
+      {
+        complex_id: complexId,
+        name: "Cancha 3 · Pádel Blindex",
+        description: "Paredes de vidrio · Alquiler de paletas disponible",
+        price: 18000,
+        night_price: 21000
+      }
+    ])
+    .select("*");
+
+  if (resRows && resRows.length >= 3) {
+    await supabase.from("extras").insert([
+      { complex_id: complexId, resource_id: resRows[0].id, name: "Pelota y pecheras", price: 2000 },
+      { complex_id: complexId, resource_id: resRows[2].id, name: "Alquiler de paletas", price: 3000 }
+    ]);
+    await seedDemoBookingsForToday(complexId, resRows);
+  }
+}
+
 async function ensurePublicDemoClub() {
   const { data: existing } = await supabase
     .from("complexes")
@@ -174,63 +284,7 @@ async function ensurePublicDemoClub() {
         .select("id, name, price, night_price")
         .eq("complex_id", existing.id)
         .order("created_at", { ascending: true });
-
-      if (resRows && resRows.length >= 1) {
-        const r1 = resRows[0];
-        const r2 = resRows[1] || resRows[0];
-        const r3 = resRows[2] || resRows[0];
-        await supabase.from("bookings").insert([
-          {
-            complex_id: existing.id,
-            resource_id: r2.id,
-            date_key: today,
-            time_slot: "18:00",
-            client_name: "Mateo Gómez",
-            client_phone: "11 5432-8810",
-            balance_method: "Transferencia",
-            status: "paid",
-            deposit_amount: Math.round(Number(r2.night_price || r2.price) * 0.3),
-            total_amount: Number(r2.night_price || r2.price)
-          },
-          {
-            complex_id: existing.id,
-            resource_id: r1.id,
-            date_key: today,
-            time_slot: "19:00",
-            client_name: "Lucas Fernández",
-            client_phone: "11 6201-3345",
-            balance_method: "Efectivo",
-            extras_json: ["Pelota y pecheras"],
-            status: "paid",
-            deposit_amount: Math.round((Number(r1.night_price || r1.price) + 2000) * 0.3),
-            total_amount: Number(r1.night_price || r1.price) + 2000
-          },
-          {
-            complex_id: existing.id,
-            resource_id: r3.id,
-            date_key: today,
-            time_slot: "20:00",
-            client_name: "Turno fijo Los Pibes",
-            client_phone: "Turno fijo semanal",
-            status: "manual",
-            deposit_amount: 0,
-            total_amount: Number(r3.night_price || r3.price)
-          },
-          {
-            complex_id: existing.id,
-            resource_id: r3.id,
-            date_key: today,
-            time_slot: "21:00",
-            client_name: "Sofía Martínez",
-            client_phone: "11 3981-2244",
-            balance_method: "Efectivo",
-            extras_json: ["Alquiler de paletas"],
-            status: "paid",
-            deposit_amount: Math.round((Number(r3.night_price || r3.price) + 3000) * 0.3),
-            total_amount: Number(r3.night_price || r3.price) + 3000
-          }
-        ]);
-      }
+      await seedDemoBookingsForToday(existing.id, resRows);
     }
     return existing;
   }
@@ -241,86 +295,38 @@ async function ensurePublicDemoClub() {
       slug: "demo-club",
       owner_email: "demo@reservafacil.app",
       owner_password_hash: hashPassword("demo123"),
-      business_name: "Complejo Demo · Club Central",
-      subtitle: "Fútbol 5 y Pádel · Turnos online de ejemplo",
-      address: "Av. del Libertador 1200",
-      open_hour: 9,
-      close_hour: 23,
-      open_days: [0, 1, 2, 3, 4, 5, 6],
-      slot_duration: 60,
-      night_start_hour: 18,
-      deposit_percent: 30,
-      whatsapp: "5491155551234",
-      cancellation_policy: "La seña no se reintegra cancelando con menos de 6 hs de anticipación."
+      ...DEMO_CLUB_DEFAULTS
     })
     .select("*")
     .single();
 
   if (error) throw error;
-
-  const { data: resRows } = await supabase
-    .from("resources")
-    .insert([
-      {
-        complex_id: created.id,
-        name: "Cancha 1 · Fútbol 5 Techada",
-        description: "Césped sintético profesional · Iluminación LED",
-        price: 24000,
-        night_price: 28000
-      },
-      {
-        complex_id: created.id,
-        name: "Cancha 2 · Fútbol 5 Descubierta",
-        description: "Césped sintético · Ideal tarde/noche",
-        price: 20000,
-        night_price: 24000
-      },
-      {
-        complex_id: created.id,
-        name: "Cancha 3 · Pádel Blindex",
-        description: "Paredes de vidrio · Alquiler de paletas disponible",
-        price: 18000,
-        night_price: 21000
-      }
-    ])
-    .select("*");
-
-  if (resRows && resRows.length >= 3) {
-    await supabase.from("extras").insert([
-      { complex_id: created.id, resource_id: resRows[0].id, name: "Pelota y pecheras", price: 2000 },
-      { complex_id: created.id, resource_id: resRows[2].id, name: "Alquiler de paletas", price: 3000 }
-    ]);
-
-    const today = new Date().toISOString().slice(0, 10);
-    await supabase.from("bookings").insert([
-      {
-        complex_id: created.id,
-        resource_id: resRows[0].id,
-        date_key: today,
-        time_slot: "19:00",
-        client_name: "Lucas Fernández",
-        client_phone: "11 6201-3345",
-        balance_method: "Efectivo",
-        status: "paid",
-        deposit_amount: 8400,
-        total_amount: 28000
-      },
-      {
-        complex_id: created.id,
-        resource_id: resRows[2].id,
-        date_key: today,
-        time_slot: "20:00",
-        client_name: "Turno fijo Los Pibes",
-        client_phone: "Turno fijo semanal",
-        status: "manual",
-        deposit_amount: 0,
-        total_amount: 21000
-      }
-    ]);
-  }
-
+  await seedDemoResourcesAndExtras(created.id);
   return created;
 }
+
+async function resetPublicDemoClub() {
+  const demo = await ensurePublicDemoClub();
+  await supabase.from("complexes").update(DEMO_CLUB_DEFAULTS).eq("id", demo.id);
+  await Promise.all([
+    supabase.from("bookings").delete().eq("complex_id", demo.id),
+    supabase.from("closures").delete().eq("complex_id", demo.id),
+    supabase.from("extras").delete().eq("complex_id", demo.id),
+    supabase.from("resources").delete().eq("complex_id", demo.id)
+  ]);
+  await seedDemoResourcesAndExtras(demo.id);
+  return demo;
+}
+
+app.post("/api/demo/reset", async (req, res) => {
+  try {
+    await resetPublicDemoClub();
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Demo reset error:", err);
+    res.status(500).json({ error: "No se pudo reiniciar la demo" });
+  }
+});
 
 // ==========================================
 // 0. Autenticación de dueños y Multi-complejo

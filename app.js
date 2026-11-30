@@ -583,5 +583,19 @@ async function handleMpReturn() {
 }
 
 // Inicializar
+let isSwitchingDemoView = false;
+const demoPanelLink = document.querySelector('#demoBanner a[href="/panel?demo=1"]');
+if (demoPanelLink) {
+  demoPanelLink.addEventListener("click", () => {
+    isSwitchingDemoView = true;
+  });
+}
+
+window.addEventListener("pagehide", () => {
+  if (complex?.slug === "demo-club" && !isSwitchingDemoView && navigator.sendBeacon) {
+    navigator.sendBeacon("/api/demo/reset");
+  }
+});
+
 renderDates();
 handleMpReturn().then(() => fetchComplexData());
