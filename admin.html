@@ -21,7 +21,20 @@
         <span class="brand-name">ReservaFácil · Panel Dueño</span>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="topbar-link hidden" id="enableNotifBtn">🔔 Activar alertas</button>
+        <div class="notif-wrapper hidden" id="notifWrapper">
+          <button type="button" class="topbar-link notif-bell-btn" id="notifBellBtn" aria-label="Notificaciones">
+            🔔 <span class="notif-badge hidden" id="notifBadge">0</span>
+          </button>
+          <div class="notif-dropdown hidden" id="notifDropdown">
+            <div class="notif-dropdown-header">
+              <strong>Historial de señas</strong>
+              <button type="button" class="notif-enable-btn hidden" id="enableNotifBtn">Activar alertas</button>
+            </div>
+            <div class="notif-list" id="notifHistoryList">
+              <p class="notif-empty">Todavía no hay señas registradas.</p>
+            </div>
+          </div>
+        </div>
         <a href="index.html" class="topbar-link" id="publicPageLink">Ver página pública →</a>
         <button type="button" class="topbar-link hidden" id="logoutBtn">Cerrar sesión</button>
       </div>

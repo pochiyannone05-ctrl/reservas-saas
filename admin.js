@@ -13,6 +13,11 @@ let knownPaidBookingIds = null;
 const authSection = document.getElementById("authSection");
 const adminDashboard = document.getElementById("adminDashboard");
 const publicPageLink = document.getElementById("publicPageLink");
+const notifWrapper = document.getElementById("notifWrapper");
+const notifBellBtn = document.getElementById("notifBellBtn");
+const notifBadge = document.getElementById("notifBadge");
+const notifDropdown = document.getElementById("notifDropdown");
+const notifHistoryList = document.getElementById("notifHistoryList");
 const enableNotifBtn = document.getElementById("enableNotifBtn");
 const toastContainer = document.getElementById("toastContainer");
 const logoutBtn = document.getElementById("logoutBtn");
@@ -115,29 +120,161 @@ function showAuthScreen() {
   authSection.classList.remove("hidden");
   adminDashboard.classList.add("hidden");
   logoutBtn.classList.add("hidden");
-  if (enableNotifBtn) enableNotifBtn.classList.add("hidden");
+  if (notifWrapper) notifWrapper.classList.add("hidden");
+  if (notifDropdown) notifDropdown.classList.add("hidden");
 }
 
 function showDashboard() {
   authSection.classList.add("hidden");
   adminDashboard.classList.remove("hidden");
   logoutBtn.classList.remove("hidden");
+  if (notifWrapper) notifWrapper.classList.remove("hidden");
   updateNotifButtonState();
 }
 
 function updateNotifButtonState() {
   if (!enableNotifBtn) return;
-  if (!("Notification" in window) || Notification.permission === "denied") {
+  if (!("Notification" in window) || Notification.permission === "denied" || Notification.permission === "granted") {
     enableNotifBtn.classList.add("hidden");
     return;
   }
-  if (Notification.permission === "granted") {
-    enableNotifBtn.textContent = "🔔 Alertas activas";
-    enableNotifBtn.classList.remove("hidden");
-  } else {
-    enableNotifBtn.textContent = "🔔 Activar alertas";
-    enableNotifBtn.classList.remove("hidden");
+  enableNotifBtn.textContent = "Activar alertas";
+  enableNotifBtn.classList.remove("hidden");
+}
+
+function getSeenNotifStorageKey() {
+  return complex?.id ? `rf_seen_notifs_${complex.id}` : "rf_seen_notifs";
+}
+
+function getSeenNotifKeys() {
+  try {
+    const raw = localStorage.getItem(getSeenNotifStorageKey());
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
   }
+}
+
+function saveSeenNotifKeys(keysSet) {
+  try {
+    const arr = Array.from(keysSet).slice(-100);
+    localStorage.setItem(getSeenNotifStorageKey(), JSON.stringify(arr));
+  } catch {
+    // Ignorar error de almacenamiento
+  }
+}
+
+function getGroupedPaidHistory(latestBookings) {
+  const paidRows = (latestBookings || []).filter((b) => b.status === "paid");
+  const groups = new Map();
+  paidRows.forEach((b) => {
+    const key = String(b.mp_preference_id || b.id);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(b);
+  });
+
+  return Array.from(groups.entries())
+    .map(([key, rows]) => {
+      const first = rows[0];
+      const resObj = getResourceObj(first.resource_id);
+      const resName = resObj ? resObj.name : "Espacio";
+      const times = rows.map((r) => r.time_slot).sort().join(", ");
+      const deposit = rows.reduce((acc, r) => acc + Number(r.deposit_amount || 0), 0);
+      const createdAt = first.created_at || "";
+      return {
+        key,
+        clientName: first.client_name || "Cliente",
+        resName,
+        dateKey: first.date_key || "",
+        times,
+        deposit,
+        createdAt,
+        sortTs: createdAt ? new Date(createdAt).getTime() : 0
+      };
+    })
+    .sort((a, b) => b.sortTs - a.sortTs)
+    .slice(0, 25);
+}
+
+function formatNotifTimestamp(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function renderNotificationHistory(markAllSeen = false) {
+  if (!notifHistoryList || !notifBadge) return;
+  const items = getGroupedPaidHistory(bookings);
+  const seenKeys = getSeenNotifKeys();
+
+  if (markAllSeen) {
+    items.forEach((item) => seenKeys.add(item.key));
+    saveSeenNotifKeys(seenKeys);
+  }
+
+  const unreadCount = items.filter((item) => !seenKeys.has(item.key)).length;
+  if (unreadCount > 0) {
+    notifBadge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+    notifBadge.classList.remove("hidden");
+  } else {
+    notifBadge.classList.add("hidden");
+  }
+
+  notifHistoryList.innerHTML = "";
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "notif-empty";
+    empty.textContent = "Todavía no hay señas registradas.";
+    notifHistoryList.appendChild(empty);
+    return;
+  }
+
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = `notif-item${seenKeys.has(item.key) ? "" : " unread"}`;
+
+    const top = document.createElement("div");
+    top.className = "notif-item-top";
+    const strong = document.createElement("strong");
+    strong.textContent = `💰 ${item.clientName}`;
+    const timeEl = document.createElement("span");
+    timeEl.className = "notif-item-time";
+    timeEl.textContent = formatNotifTimestamp(item.createdAt);
+    top.appendChild(strong);
+    top.appendChild(timeEl);
+
+    const p = document.createElement("p");
+    p.textContent = `${item.resName} · ${item.dateKey} (${item.times})${
+      item.deposit > 0 ? ` · Seña $${item.deposit.toLocaleString("es-AR")}` : ""
+    }`;
+
+    row.appendChild(top);
+    row.appendChild(p);
+    notifHistoryList.appendChild(row);
+  });
+}
+
+if (notifBellBtn && notifDropdown) {
+  notifBellBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpening = notifDropdown.classList.contains("hidden");
+    notifDropdown.classList.toggle("hidden");
+    if (isOpening) {
+      renderNotificationHistory(true);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (notifWrapper && !notifWrapper.contains(e.target)) {
+      notifDropdown.classList.add("hidden");
+    }
+  });
 }
 
 function playBookingChime() {
@@ -300,6 +437,7 @@ async function fetchAdminData(isBackground = false) {
     }
 
     showDashboard();
+    renderNotificationHistory(notifDropdown && !notifDropdown.classList.contains("hidden"));
     if (isBackground) {
       renderMpButton();
       renderScheduleGrid();
