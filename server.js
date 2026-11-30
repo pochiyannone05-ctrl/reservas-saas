@@ -159,7 +159,81 @@ async function ensurePublicDemoClub() {
     .eq("slug", "demo-club")
     .maybeSingle();
 
-  if (existing) return existing;
+  if (existing) {
+    const today = new Date().toISOString().slice(0, 10);
+    const { data: todayRows } = await supabase
+      .from("bookings")
+      .select("id")
+      .eq("complex_id", existing.id)
+      .eq("date_key", today)
+      .limit(1);
+
+    if (!todayRows || todayRows.length === 0) {
+      const { data: resRows } = await supabase
+        .from("resources")
+        .select("id, name, price, night_price")
+        .eq("complex_id", existing.id)
+        .order("created_at", { ascending: true });
+
+      if (resRows && resRows.length >= 1) {
+        const r1 = resRows[0];
+        const r2 = resRows[1] || resRows[0];
+        const r3 = resRows[2] || resRows[0];
+        await supabase.from("bookings").insert([
+          {
+            complex_id: existing.id,
+            resource_id: r2.id,
+            date_key: today,
+            time_slot: "18:00",
+            client_name: "Mateo Gómez",
+            client_phone: "11 5432-8810",
+            balance_method: "Transferencia",
+            status: "paid",
+            deposit_amount: Math.round(Number(r2.night_price || r2.price) * 0.3),
+            total_amount: Number(r2.night_price || r2.price)
+          },
+          {
+            complex_id: existing.id,
+            resource_id: r1.id,
+            date_key: today,
+            time_slot: "19:00",
+            client_name: "Lucas Fernández",
+            client_phone: "11 6201-3345",
+            balance_method: "Efectivo",
+            extras_json: ["Pelota y pecheras"],
+            status: "paid",
+            deposit_amount: Math.round((Number(r1.night_price || r1.price) + 2000) * 0.3),
+            total_amount: Number(r1.night_price || r1.price) + 2000
+          },
+          {
+            complex_id: existing.id,
+            resource_id: r3.id,
+            date_key: today,
+            time_slot: "20:00",
+            client_name: "Turno fijo Los Pibes",
+            client_phone: "Turno fijo semanal",
+            status: "manual",
+            deposit_amount: 0,
+            total_amount: Number(r3.night_price || r3.price)
+          },
+          {
+            complex_id: existing.id,
+            resource_id: r3.id,
+            date_key: today,
+            time_slot: "21:00",
+            client_name: "Sofía Martínez",
+            client_phone: "11 3981-2244",
+            balance_method: "Efectivo",
+            extras_json: ["Alquiler de paletas"],
+            status: "paid",
+            deposit_amount: Math.round((Number(r3.night_price || r3.price) + 3000) * 0.3),
+            total_amount: Number(r3.night_price || r3.price) + 3000
+          }
+        ]);
+      }
+    }
+    return existing;
+  }
 
   const { data: created, error } = await supabase
     .from("complexes")

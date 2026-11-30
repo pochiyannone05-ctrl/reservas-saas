@@ -132,6 +132,10 @@ function showDashboard() {
   adminDashboard.classList.remove("hidden");
   logoutBtn.classList.remove("hidden");
   if (notifWrapper) notifWrapper.classList.remove("hidden");
+  const adminDemoBanner = document.getElementById("adminDemoBanner");
+  if (adminDemoBanner) {
+    adminDemoBanner.classList.toggle("hidden", complex?.slug !== "demo-club");
+  }
   updateNotifButtonState();
 }
 
@@ -1270,6 +1274,65 @@ async function enterDemoMode() {
 }
 
 document.getElementById("demoLoginBtn").addEventListener("click", enterDemoMode);
+
+const demoSimulateIncomingBtn = document.getElementById("demoSimulateIncomingBtn");
+if (demoSimulateIncomingBtn) {
+  demoSimulateIncomingBtn.addEventListener("click", async () => {
+    if (!complex || complex.slug !== "demo-club" || !resources.length) return;
+    const dateKey = filterDate.value || getTodayKey();
+    const settings = getSettingsAdapter();
+    const slots = generateSlots(settings.openHour, settings.closeHour, settings.slotDuration);
+    const dayBookings = bookings.filter((b) => b.date_key === dateKey);
+
+    let chosenRes = null;
+    let chosenSlot = null;
+    for (const r of resources) {
+      const free = slots.find(
+        (s) => !dayBookings.some((b) => b.resource_id === r.id && b.time_slot === s)
+      );
+      if (free) {
+        chosenRes = r;
+        chosenSlot = free;
+        break;
+      }
+    }
+
+    if (!chosenRes || !chosenSlot) {
+      showBookingToast("ℹ️ Sin huecos libres", "Todos los horarios de hoy ya están ocupados en la demo.");
+      return;
+    }
+
+    const demoNames = ["Martín López", "Valentina Ruiz", "Nicolás Sosa", "Camila Díaz", "Federico Paz"];
+    const clientName = demoNames[Math.floor(Math.random() * demoNames.length)];
+
+    demoSimulateIncomingBtn.disabled = true;
+    demoSimulateIncomingBtn.textContent = "⏳ Simulando...";
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          complexId: complex.id,
+          resourceId: chosenRes.id,
+          dateKey,
+          times: [chosenSlot],
+          clientName,
+          clientPhone: "11 5555-8899",
+          balanceMethod: "Efectivo",
+          extrasIds: [],
+          simulatePayment: true
+        })
+      });
+      if (!res.ok) throw new Error("Error simulando seña");
+      await fetchAdminData(true);
+    } catch {
+      showBookingToast("⚠️ Error", "No se pudo simular la seña en este momento.");
+    } finally {
+      demoSimulateIncomingBtn.disabled = false;
+      demoSimulateIncomingBtn.textContent = "⚡ Simular seña entrante";
+    }
+  });
+}
 
 logoutBtn.addEventListener("click", () => {
   showAuthScreen();

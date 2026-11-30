@@ -96,7 +96,10 @@ async function fetchComplexData() {
 
 function renderBusinessHeader() {
   if (!complex) return;
-  simulateBtn.classList.toggle("hidden", complex.slug !== "demo-club");
+  const isDemo = complex.slug === "demo-club";
+  simulateBtn.classList.toggle("hidden", !isDemo);
+  const demoBanner = document.getElementById("demoBanner");
+  if (demoBanner) demoBanner.classList.toggle("hidden", !isDemo);
   document.title = `Reservas Online — ${complex.business_name}`;
   businessNameTitle.textContent = complex.business_name;
 
