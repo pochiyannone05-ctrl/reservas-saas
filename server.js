@@ -19,6 +19,27 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "precios.html"));
 });
 
+app.get(["/panel", "/admin"], (req, res) => {
+  res.sendFile(path.join(__dirname, "admin.html"));
+});
+
+app.get("/admin.html", (req, res) => {
+  const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+  res.redirect(301, `/panel${qs}`);
+});
+
+app.get("/precios", (req, res) => {
+  res.sendFile(path.join(__dirname, "precios.html"));
+});
+
+app.get("/terminos", (req, res) => {
+  res.sendFile(path.join(__dirname, "terminos.html"));
+});
+
+app.get("/superadmin", (req, res) => {
+  res.sendFile(path.join(__dirname, "superadmin.html"));
+});
+
 app.use(express.static(path.join(__dirname)));
 
 const supabaseUrl = new URL(process.env.SUPABASE_URL).origin;
