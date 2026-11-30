@@ -1097,6 +1097,42 @@ button.topbar-link {
   border-radius: 50%;
 }
 
+.admin-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-header-actions > button {
+  min-height: 40px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  border-radius: 4px;
+  line-height: 1.1;
+}
+
+.admin-header-actions .mp-connect-btn {
+  border: 2px solid var(--paper);
+  box-shadow: 3px 3px 0 var(--paper);
+}
+
+.admin-header-actions .mp-connect-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--paper);
+}
+
+.admin-header-actions .btn-export,
+.admin-header-actions .btn-release {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(255, 255, 255, 0.25);
+}
+
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2695,7 +2731,7 @@ button.topbar-link {
     font-size: 1.85rem;
   }
 
-  .admin-header .topbar-actions {
+  .admin-header .admin-header-actions {
     width: 100%;
     justify-content: flex-start;
   }
@@ -2859,8 +2895,18 @@ button.topbar-link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.92rem;
+  line-height: 1;
   cursor: pointer;
+}
+
+.notif-bell-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .notif-badge {

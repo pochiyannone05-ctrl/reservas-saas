@@ -19,6 +19,8 @@ const notifBadge = document.getElementById("notifBadge");
 const notifDropdown = document.getElementById("notifDropdown");
 const notifHistoryList = document.getElementById("notifHistoryList");
 const enableNotifBtn = document.getElementById("enableNotifBtn");
+const wizEnableNotifBtn = document.getElementById("wizEnableNotifBtn");
+const wizNotifStatusText = document.getElementById("wizNotifStatusText");
 const toastContainer = document.getElementById("toastContainer");
 const logoutBtn = document.getElementById("logoutBtn");
 const tabLogin = document.getElementById("tabLogin");
@@ -133,13 +135,47 @@ function showDashboard() {
 }
 
 function updateNotifButtonState() {
-  if (!enableNotifBtn) return;
-  if (!("Notification" in window) || Notification.permission === "denied" || Notification.permission === "granted") {
-    enableNotifBtn.classList.add("hidden");
-    return;
+  const supported = "Notification" in window;
+  const perm = supported ? Notification.permission : "unsupported";
+
+  if (enableNotifBtn) {
+    if (!supported || perm === "denied" || perm === "granted") {
+      enableNotifBtn.classList.add("hidden");
+    } else {
+      enableNotifBtn.textContent = "Activar alertas";
+      enableNotifBtn.classList.remove("hidden");
+    }
   }
-  enableNotifBtn.textContent = "Activar alertas";
-  enableNotifBtn.classList.remove("hidden");
+
+  if (wizEnableNotifBtn && wizNotifStatusText) {
+    if (!supported) {
+      wizNotifStatusText.textContent = "Este navegador no soporta alertas del sistema, pero igual vas a verlas en la campana del panel.";
+      wizEnableNotifBtn.classList.add("hidden");
+    } else if (perm === "granted") {
+      wizNotifStatusText.textContent = "✅ Alertas activadas. Vas a recibir un aviso cada vez que señen un turno.";
+      wizEnableNotifBtn.textContent = "Alertas activadas ✓";
+      wizEnableNotifBtn.disabled = true;
+      wizEnableNotifBtn.classList.remove("hidden");
+    } else if (perm === "denied") {
+      wizNotifStatusText.textContent = "⚠️ Las alertas están bloqueadas en tu navegador (podés habilitarlas desde el candado de la barra de dirección).";
+      wizEnableNotifBtn.classList.add("hidden");
+    } else {
+      wizNotifStatusText.textContent = "🔔 Activá las alertas para enterarte al instante cuando señen un turno.";
+      wizEnableNotifBtn.textContent = "🔔 Activar alertas de señas";
+      wizEnableNotifBtn.disabled = false;
+      wizEnableNotifBtn.classList.remove("hidden");
+    }
+  }
+}
+
+async function requestBrowserNotifications() {
+  if (!("Notification" in window)) return;
+  const perm = await Notification.requestPermission();
+  updateNotifButtonState();
+  if (perm === "granted") {
+    showBookingToast("🔔 Alertas activadas", "Vas a recibir un aviso cada vez que señen un turno.");
+    playBookingChime();
+  }
 }
 
 function getSeenNotifStorageKey() {
@@ -372,15 +408,11 @@ function notifyNewPaidBookings(latestBookings) {
 }
 
 if (enableNotifBtn) {
-  enableNotifBtn.addEventListener("click", async () => {
-    if (!("Notification" in window)) return;
-    const perm = await Notification.requestPermission();
-    updateNotifButtonState();
-    if (perm === "granted") {
-      showBookingToast("🔔 Alertas activadas", "Vas a recibir un aviso cada vez que señen un turno.");
-      playBookingChime();
-    }
-  });
+  enableNotifBtn.addEventListener("click", requestBrowserNotifications);
+}
+
+if (wizEnableNotifBtn) {
+  wizEnableNotifBtn.addEventListener("click", requestBrowserNotifications);
 }
 
 async function apiFetch(url, options = {}) {
