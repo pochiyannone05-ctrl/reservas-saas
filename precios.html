@@ -193,7 +193,7 @@
 
       <div class="pricing-single">
         <article class="card pricing-card pricing-featured">
-          <span class="popular-badge">Todo incluido</span>
+          <span class="popular-badge">15 días gratis · Todo incluido</span>
           <div class="pricing-header">
             <h3>Plan Complejo</h3>
             <p>Para canchas de fútbol, pádel, salones de fiestas o estudios</p>
@@ -218,7 +218,7 @@
           </ul>
 
           <button type="button" class="btn-primary pricing-btn" id="openPlanCheckoutBtn">
-            Quiero activar mi complejo →
+            Probar 15 días gratis →
           </button>
 
           <a
@@ -232,7 +232,7 @@
         </article>
       </div>
 
-      <p class="pricing-trust">Sin costo de instalación · Cancelás cuando quieras</p>
+      <p class="pricing-trust">15 días gratis sin cargo hoy · Cancelás cuando quieras</p>
     </section>
 
     <!-- FAQ -->
@@ -325,8 +325,8 @@
     openPlanCheckoutBtn.addEventListener("click", () => {
       planSummaryText.textContent =
         selectedBilling === "annual"
-          ? "Suscripción Anual automática ($384.000/año · 20% OFF). Apenas autorizás en Mercado Pago, te damos tu código para crear tu complejo."
-          : "Suscripción Mensual automática ($40.000/mes). Se debita todos los meses y apenas autorizás te damos tu código.";
+          ? "15 días gratis sin cargo hoy. Después se debita $384.000/año (20% OFF). Apenas autorizás en Mercado Pago, te damos tu código para crear tu complejo."
+          : "15 días gratis sin cargo hoy. Después se debita $40.000/mes automáticamente (podés cancelar cuando quieras). Apenas autorizás te damos tu código.";
       planModal.classList.remove("hidden");
       document.getElementById("planBuyerEmail").focus();
     });

@@ -386,6 +386,9 @@ app.post("/api/plans/checkout", async (req, res) => {
 
     if (insertErr) throw insertErr;
 
+    const trialDays = 15;
+    const startDate = new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000).toISOString();
+
     const mpRes = await fetch("https://api.mercadopago.com/preapproval", {
       method: "POST",
       headers: {
@@ -393,12 +396,13 @@ app.post("/api/plans/checkout", async (req, res) => {
         Authorization: `Bearer ${process.env.MP_PLATFORM_ACCESS_TOKEN}`
       },
       body: JSON.stringify({
-        reason: `ReservaFácil · ${plan.label}`,
+        reason: `ReservaFácil · ${plan.label} (15 días gratis)`,
         external_reference: prefRef,
         payer_email: cleanEmail,
         auto_recurring: {
           frequency: plan.months,
           frequency_type: "months",
+          start_date: startDate,
           transaction_amount: plan.amount,
           currency_id: "ARS"
         },
