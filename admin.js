@@ -1304,11 +1304,18 @@ if (demoSimulateIncomingBtn) {
 
     const demoNames = ["Martín López", "Valentina Ruiz", "Nicolás Sosa", "Camila Díaz", "Federico Paz"];
     const clientName = demoNames[Math.floor(Math.random() * demoNames.length)];
+    const nightStartMin = Number(settings.nightStartHour) * 60;
+    const isNight =
+      settings.nightStartHour !== "" &&
+      settings.nightStartHour !== null &&
+      timeToMinutes(chosenSlot) >= nightStartMin;
+    const totalAmount = Number(isNight && chosenRes.night_price ? chosenRes.night_price : chosenRes.price) || 20000;
+    const depositAmount = Math.round(totalAmount * (Number(complex.deposit_percent || 30) / 100));
 
     demoSimulateIncomingBtn.disabled = true;
     demoSimulateIncomingBtn.textContent = "⏳ Simulando...";
     try {
-      const res = await fetch("/api/bookings", {
+      const res = await fetch("/api/bookings/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1319,7 +1326,9 @@ if (demoSimulateIncomingBtn) {
           clientName,
           clientPhone: "11 5555-8899",
           balanceMethod: "Efectivo",
-          extrasIds: [],
+          extrasNames: [],
+          depositAmount,
+          totalAmount,
           simulatePayment: true
         })
       });
