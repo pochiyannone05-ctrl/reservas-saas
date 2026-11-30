@@ -2746,9 +2746,65 @@ button.topbar-link {
     max-width: none;
   }
 
+  .admin-main-col,
   .admin-main,
-  .admin-sidebar {
+  .admin-sidebar,
+  .admin-grid > *,
+  .card,
+  .resources-manager,
+  .extras-manager,
+  .resource-edit-row,
+  .add-resource-form {
     min-width: 0;
+    max-width: 100%;
+  }
+
+  .resource-edit-grid,
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .resource-edit-grid input,
+  .add-resource-form input,
+  .form-group input,
+  .select-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .resource-edit-actions {
+    flex-wrap: wrap;
+    justify-content: stretch;
+  }
+
+  .resource-edit-actions > button {
+    flex: 1 1 120px;
+  }
+
+  .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .panel-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .panel-filters .select-input {
+    flex: 1 1 100%;
+  }
+
+  .panel-filters .btn-export {
+    flex: 1 1 calc(50% - 4px);
+    text-align: center;
+    justify-content: center;
   }
 
   .admin-header {
