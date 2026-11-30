@@ -2221,10 +2221,6 @@ button.topbar-link {
     font-size: 2.1rem;
   }
 
-  .brand-name {
-    display: none;
-  }
-
   .topbar-link {
     padding: 7px 8px;
     font-size: 0.68rem;
@@ -3374,7 +3370,76 @@ button.topbar-link {
   color: #ffffff;
 }
 
+/* ==========================================
+   Menú hamburguesa en barra superior
+   ========================================== */
+.topbar-right-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-toggle-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 @media (max-width: 640px) {
+  .topbar {
+    position: relative;
+  }
+
+  .menu-toggle-btn {
+    display: inline-flex;
+  }
+
+  .topbar-actions.mobile-collapsible {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--ink);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 3px solid var(--yellow);
+    padding: 12px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    z-index: 9995;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .topbar-actions.mobile-collapsible.open {
+    display: flex;
+  }
+
+  .topbar-actions.mobile-collapsible .topbar-link,
+  .topbar-actions.mobile-collapsible button.topbar-link {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
   .demo-banner {
     padding: 12px;
   }

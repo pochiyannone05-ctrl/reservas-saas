@@ -20,9 +20,11 @@
         <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
         <span class="brand-name">ReservaFácil · Panel Dueño</span>
       </div>
-      <div class="topbar-actions">
-        <a href="/" class="topbar-link" id="publicPageLink">Ver página pública →</a>
-        <button type="button" class="topbar-link hidden" id="logoutBtn">Cerrar sesión</button>
+      <div class="topbar-right-group">
+        <div class="topbar-actions mobile-collapsible" id="adminMobileMenuNav">
+          <a href="/" class="topbar-link" id="publicPageLink">Ver página pública →</a>
+          <button type="button" class="topbar-link hidden" id="logoutBtn">Cerrar sesión</button>
+        </div>
         <div class="notif-wrapper hidden" id="notifWrapper">
           <button type="button" class="topbar-link notif-bell-btn" id="notifBellBtn" aria-label="Notificaciones">
             <svg class="notif-bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44,6 +46,9 @@
             </div>
           </div>
         </div>
+        <button type="button" class="menu-toggle-btn" id="adminMobileMenuBtn" aria-label="Abrir menú" aria-expanded="false">
+          ☰
+        </button>
       </div>
     </div>
   </header>

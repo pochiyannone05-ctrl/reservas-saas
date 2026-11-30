@@ -1397,6 +1397,31 @@ window.addEventListener("pagehide", () => {
   }
 });
 
+const adminMobileMenuBtn = document.getElementById("adminMobileMenuBtn");
+const adminMobileMenuNav = document.getElementById("adminMobileMenuNav");
+if (adminMobileMenuBtn && adminMobileMenuNav) {
+  adminMobileMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = adminMobileMenuNav.classList.toggle("open");
+    adminMobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+    adminMobileMenuBtn.textContent = isOpen ? "✕" : "☰";
+  });
+  adminMobileMenuNav.querySelectorAll("a, button").forEach((el) => {
+    el.addEventListener("click", () => {
+      adminMobileMenuNav.classList.remove("open");
+      adminMobileMenuBtn.setAttribute("aria-expanded", "false");
+      adminMobileMenuBtn.textContent = "☰";
+    });
+  });
+  document.addEventListener("click", (e) => {
+    if (!adminMobileMenuNav.contains(e.target) && e.target !== adminMobileMenuBtn) {
+      adminMobileMenuNav.classList.remove("open");
+      adminMobileMenuBtn.setAttribute("aria-expanded", "false");
+      adminMobileMenuBtn.textContent = "☰";
+    }
+  });
+}
+
 logoutBtn.addEventListener("click", () => {
   showAuthScreen();
 });

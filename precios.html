@@ -14,7 +14,10 @@
         <img src="logo.svg" alt="ReservaFácil" class="brand-logo" />
         <span class="brand-name">ReservaFácil</span>
       </div>
-      <div class="topbar-actions">
+      <button type="button" class="menu-toggle-btn" id="mobileMenuBtn" aria-label="Abrir menú" aria-expanded="false">
+        ☰
+      </button>
+      <div class="topbar-actions mobile-collapsible" id="mobileMenuNav">
         <a href="#planes" class="topbar-link">Precios</a>
         <a href="/demo-club" class="topbar-link">Demo reservas</a>
         <a href="/panel?demo=1" class="topbar-link">Demo panel</a>
@@ -365,6 +368,31 @@
         planPaySubmitBtn.textContent = "Pagar con Mercado Pago →";
       }
     });
+
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileMenuNav = document.getElementById("mobileMenuNav");
+    if (mobileMenuBtn && mobileMenuNav) {
+      mobileMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = mobileMenuNav.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        mobileMenuBtn.textContent = isOpen ? "✕" : "☰";
+      });
+      mobileMenuNav.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileMenuNav.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+          mobileMenuBtn.textContent = "☰";
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (!mobileMenuNav.contains(e.target) && e.target !== mobileMenuBtn) {
+          mobileMenuNav.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+          mobileMenuBtn.textContent = "☰";
+        }
+      });
+    }
   </script>
 </body>
 </html>
