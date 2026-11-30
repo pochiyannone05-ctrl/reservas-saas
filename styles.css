@@ -2807,6 +2807,114 @@ button.topbar-link {
     justify-content: center;
   }
 
+  /* Grilla visual de canchas en celular: Hora fija a la izquierda */
+  .schedule-matrix th:first-child,
+  .schedule-matrix td.matrix-time {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 72px;
+    box-shadow: 2px 0 0 var(--ink);
+  }
+
+  .schedule-matrix th:first-child {
+    background: var(--ink);
+  }
+
+  .schedule-matrix td.matrix-time {
+    background: var(--paper);
+  }
+
+  .schedule-matrix th:not(:first-child),
+  .schedule-matrix td:not(:first-child) {
+    min-width: 142px;
+  }
+
+  /* Detalle de reservas en celular: vista de tarjetas sin scroll horizontal */
+  .bookings-table,
+  .bookings-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .bookings-table thead {
+    display: none;
+  }
+
+  .bookings-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    align-items: center;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: var(--paper);
+  }
+
+  .bookings-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .bookings-table tbody td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .bookings-table tbody td[colspan] {
+    grid-column: 1 / -1;
+  }
+
+  .bookings-table tbody td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 1rem;
+  }
+
+  .bookings-table tbody td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .bookings-table tbody td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+
+  .bookings-table tbody td:nth-child(3) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    font-size: 0.86rem;
+  }
+
+  .bookings-table tbody td:nth-child(5) {
+    grid-column: 1;
+    grid-row: 4;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding-top: 6px;
+    border-top: 1px dashed var(--ink-faint);
+  }
+
+  .bookings-table tbody td:nth-child(5)::before {
+    content: "Seña: ";
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .bookings-table tbody td:nth-child(6) {
+    grid-column: 2;
+    grid-row: 4;
+    justify-self: end;
+    padding-top: 6px;
+  }
+
   .admin-header {
     padding: 16px 14px;
     gap: 12px;
