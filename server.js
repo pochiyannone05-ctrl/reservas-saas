@@ -122,12 +122,27 @@ function verifySessionToken(token) {
   }
 }
 
-function requireOwnerAuth(req, res, next) {
+async function requireOwnerAuth(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
   const session = verifySessionToken(token);
   if (!session || !session.complexId) {
     return res.status(401).json({ error: "Sesión expirada o no autorizada" });
+  }
+  try {
+    const { data: cx } = await supabase
+      .from("complexes")
+      .select("subscription_status")
+      .eq("id", session.complexId)
+      .maybeSingle();
+    if (cx?.subscription_status === "suspended") {
+      return res.status(403).json({
+        error: "Tu suscripción está pausada o vencida. Contactanos para reactivarla.",
+        suspended: true
+      });
+    }
+  } catch {
+    // Si falla la lectura puntual, dejar pasar para no bloquear por error transitorio
   }
   req.owner = session;
   next();
@@ -658,6 +673,12 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(401).json({ error: "Email o contraseña incorrectos." });
     }
 
+    if (complex.subscription_status === "suspended") {
+      return res.status(403).json({
+        error: "Tu suscripción está pausada o vencida. Reactivá tu plan para ingresar."
+      });
+    }
+
     const token = createSessionToken({
       complexId: complex.id,
       slug: complex.slug,
@@ -770,13 +791,17 @@ app.get("/api/complex/:slug", async (req, res) => {
     const { data: complex, error: cErr } = await supabase
       .from("complexes")
       .select(
-        "id, slug, business_name, subtitle, address, open_hour, close_hour, open_days, slot_duration, night_start_hour, deposit_percent, whatsapp, cancellation_policy, mp_access_token"
+        "id, slug, business_name, subtitle, address, open_hour, close_hour, open_days, slot_duration, night_start_hour, deposit_percent, whatsapp, cancellation_policy, mp_access_token, subscription_status"
       )
       .eq("slug", slug)
       .single();
 
     if (cErr || !complex) {
       return res.status(404).json({ error: "Complejo no encontrado" });
+    }
+
+    if (complex.subscription_status === "suspended") {
+      return res.status(403).json({ error: "Este complejo tiene la suscripción pausada temporalmente." });
     }
 
     const mpConnected = Boolean(complex.mp_access_token);
@@ -840,9 +865,15 @@ app.post("/api/bookings/checkout", async (req, res) => {
 
     const { data: complex } = await supabase
       .from("complexes")
-      .select("slug, mp_access_token")
+      .select("slug, mp_access_token, subscription_status")
       .eq("id", complexId)
       .single();
+
+    if (complex?.subscription_status === "suspended") {
+      return res.status(403).json({
+        error: "Este complejo tiene la suscripción pausada y no recibe reservas."
+      });
+    }
 
     const isDemoSimulation = Boolean(simulatePayment) && complex?.slug === "demo-club";
     const skipMp = isDemoSimulation || depositAmount <= 0;
@@ -1063,7 +1094,7 @@ app.get("/api/admin/me", requireOwnerAuth, async (req, res) => {
       return res.status(404).json({ error: "Complejo no encontrado" });
     }
 
-    const [{ data: resources }, { data: extras }, { data: bookings }, { data: closures }] =
+    const [{ data: resources }, { data: extras }, { data: bookings }, { data: closures }, { data: subCode }] =
       await Promise.all([
         supabase.from("resources").select("*").eq("complex_id", complexId).eq("active", true).order("created_at"),
         supabase.from("extras").select("*").eq("complex_id", complexId).eq("active", true).order("created_at"),
@@ -1072,7 +1103,14 @@ app.get("/api/admin/me", requireOwnerAuth, async (req, res) => {
           .select("*")
           .eq("complex_id", complexId)
           .in("status", ["paid", "manual"]),
-        supabase.from("closures").select("*").eq("complex_id", complexId)
+        supabase.from("closures").select("*").eq("complex_id", complexId),
+        supabase
+          .from("activation_codes")
+          .select("mp_payment_id")
+          .eq("used_by_complex_id", complexId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
       ]);
 
     res.json({
@@ -1081,7 +1119,8 @@ app.get("/api/admin/me", requireOwnerAuth, async (req, res) => {
         owner_password_hash: undefined,
         mp_access_token: undefined,
         mp_refresh_token: undefined,
-        mpConnected: Boolean(complex.mp_access_token)
+        mpConnected: Boolean(complex.mp_access_token),
+        hasActiveSubscription: Boolean(subCode?.mp_payment_id && subCode.mp_payment_id !== "manual_superadmin")
       },
       resources: resources || [],
       extras: extras || [],
@@ -1286,6 +1325,52 @@ app.delete("/api/admin/closures/:id", requireOwnerAuth, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
+app.post("/api/subscription/cancel", requireOwnerAuth, async (req, res) => {
+  try {
+    const complexId = req.owner.complexId;
+    const { data: subCode } = await supabase
+      .from("activation_codes")
+      .select("id, mp_payment_id")
+      .eq("used_by_complex_id", complexId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (
+      subCode?.mp_payment_id &&
+      subCode.mp_payment_id !== "manual_superadmin" &&
+      process.env.MP_PLATFORM_ACCESS_TOKEN
+    ) {
+      const mpRes = await fetch(
+        `https://api.mercadopago.com/preapproval/${encodeURIComponent(subCode.mp_payment_id)}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.MP_PLATFORM_ACCESS_TOKEN}`
+          },
+          body: JSON.stringify({ status: "cancelled" })
+        }
+      );
+      if (!mpRes.ok) {
+        const mpErr = await mpRes.json().catch(() => ({}));
+        console.error("MP cancel preapproval error:", mpErr);
+        return res.status(500).json({ error: "No se pudo cancelar en Mercado Pago. Probá desde tu app de MP." });
+      }
+    }
+
+    await supabase
+      .from("complexes")
+      .update({ subscription_status: "suspended" })
+      .eq("id", complexId);
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Cancel subscription error:", err);
+    res.status(500).json({ error: "No se pudo cancelar la suscripción" });
+  }
+});
 
 // ==========================================
 // 4. Panel Superadmin (tus suscripciones y complejos)

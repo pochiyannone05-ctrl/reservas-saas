@@ -136,6 +136,13 @@ function showDashboard() {
   if (adminDemoBanner) {
     adminDemoBanner.classList.toggle("hidden", complex?.slug !== "demo-club");
   }
+  const subscriptionSection = document.getElementById("subscriptionSection");
+  if (subscriptionSection) {
+    subscriptionSection.classList.toggle(
+      "hidden",
+      !complex || complex.slug === "demo-club" || !complex.hasActiveSubscription
+    );
+  }
   updateNotifButtonState();
 }
 
@@ -487,9 +494,14 @@ async function apiFetch(url, options = {}) {
     Authorization: `Bearer ${authToken}`
   };
   const res = await fetch(url, { ...options, headers });
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
+    const errData = await res.json().catch(() => ({}));
     showAuthScreen();
-    throw new Error("No autorizado");
+    if (res.status === 403 && loginError) {
+      loginError.textContent = errData.error || "Tu suscripción está pausada.";
+      loginError.classList.remove("hidden");
+    }
+    throw new Error(errData.error || "No autorizado");
   }
   return res;
 }
@@ -1348,6 +1360,34 @@ const demoPlayerLink = document.querySelector('#adminDemoBanner a[href="/demo-cl
 if (demoPlayerLink) {
   demoPlayerLink.addEventListener("click", () => {
     isSwitchingDemoView = true;
+  });
+}
+
+const cancelSubscriptionBtn = document.getElementById("cancelSubscriptionBtn");
+if (cancelSubscriptionBtn) {
+  cancelSubscriptionBtn.addEventListener("click", async () => {
+    const ok = confirm(
+      "¿Seguro que querés cancelar tu suscripción? No se te va a volver a cobrar y tu complejo quedará pausado."
+    );
+    if (!ok) return;
+
+    cancelSubscriptionBtn.disabled = true;
+    cancelSubscriptionBtn.textContent = "Cancelando...";
+    try {
+      const res = await apiFetch("/api/subscription/cancel", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo cancelar la suscripción.");
+        cancelSubscriptionBtn.disabled = false;
+        cancelSubscriptionBtn.textContent = "Cancelar suscripción";
+        return;
+      }
+      alert("Suscripción cancelada correctamente. Ya no se realizarán más débitos.");
+      showAuthScreen();
+    } catch {
+      cancelSubscriptionBtn.disabled = false;
+      cancelSubscriptionBtn.textContent = "Cancelar suscripción";
+    }
   });
 }
 

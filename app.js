@@ -65,8 +65,8 @@ async function fetchComplexData() {
     const res = await fetch(
       `/api/complex/${encodeURIComponent(COMPLEX_SLUG)}?dateKey=${encodeURIComponent(state.dateKey)}`
     );
-    if (!res.ok) throw new Error("Error cargando complejo");
     const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "No se pudo cargar el complejo");
 
     complex = data.complex;
     resources = data.resources.map((r) => ({
@@ -90,7 +90,7 @@ async function fetchComplexData() {
     updateSummary();
   } catch (err) {
     console.error(err);
-    businessNameTitle.textContent = "No se pudo cargar el complejo";
+    businessNameTitle.textContent = err?.message || "No se pudo cargar el complejo";
   }
 }
 
