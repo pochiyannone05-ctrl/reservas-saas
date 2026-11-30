@@ -2722,29 +2722,106 @@ button.topbar-link {
   }
 
   /* Panel del dueño */
+  .topbar-inner {
+    gap: 8px;
+  }
+
+  .brand-name {
+    font-size: 0.92rem;
+    line-height: 1.15;
+  }
+
+  .notif-bell-btn {
+    min-width: 36px;
+    height: 34px;
+    padding: 0 8px;
+  }
+
+  .notif-dropdown {
+    position: fixed;
+    top: 62px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .admin-main,
+  .admin-sidebar {
+    min-width: 0;
+  }
+
   .admin-header {
-    padding: 18px 16px;
+    padding: 16px 14px;
+    gap: 12px;
   }
 
   .admin-header h1 {
-    font-size: 1.85rem;
+    font-size: 1.55rem;
+    line-height: 1.1;
+  }
+
+  .admin-header .business-meta {
+    width: 100%;
+  }
+
+  .admin-header .share-code {
+    max-width: 100%;
+    font-size: 0.72rem;
   }
 
   .admin-header .admin-header-actions {
     width: 100%;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .admin-header .admin-header-actions > button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 
   .kpi-card {
-    padding: 14px;
+    padding: 12px;
+  }
+
+  .kpi-label {
+    font-size: 0.72rem;
   }
 
   .kpi-value {
-    font-size: 1.45rem;
+    font-size: 1.35rem;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .export-actions,
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .export-actions button,
+  .filter-tabs button {
+    flex: 1 1 auto;
+    text-align: center;
   }
 
   .open-days-grid {
     grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
   }
 
   .wizard-card {
