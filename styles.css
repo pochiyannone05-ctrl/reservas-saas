@@ -2829,6 +2829,48 @@ button.topbar-link {
   }
 
   /* Grilla visual de canchas en celular: Hora fija a la izquierda */
+  .schedule-resource-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .schedule-tab-btn {
+    padding: 7px 11px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .schedule-tab-btn.active {
+    background: var(--yellow);
+  }
+
+  .schedule-matrix.single-col {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .schedule-matrix.single-col th:first-child,
+  .schedule-matrix.single-col td.matrix-time {
+    width: 78px;
+    min-width: 78px;
+    position: static;
+    box-shadow: none;
+  }
+
+  .schedule-matrix.single-col th:not(:first-child),
+  .schedule-matrix.single-col td:not(:first-child) {
+    width: auto;
+    min-width: 0;
+  }
+
   .schedule-matrix th:first-child,
   .schedule-matrix td.matrix-time {
     position: sticky;

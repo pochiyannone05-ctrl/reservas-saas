@@ -776,6 +776,51 @@ function getDayOfWeek(dateKey) {
   return new Date(y, m - 1, d).getDay();
 }
 
+let selectedGridResourceId = null;
+
+function renderScheduleResourceTabs(isMobile) {
+  const tabsEl = document.getElementById("scheduleResourceTabs");
+  if (!tabsEl) return;
+
+  if (!isMobile || resources.length <= 1) {
+    tabsEl.classList.add("hidden");
+    tabsEl.innerHTML = "";
+    return;
+  }
+
+  if (
+    !selectedGridResourceId ||
+    (selectedGridResourceId !== "all" && !resources.some((r) => r.id === selectedGridResourceId))
+  ) {
+    selectedGridResourceId = resources[0].id;
+  }
+
+  tabsEl.classList.remove("hidden");
+  tabsEl.innerHTML = "";
+
+  resources.forEach((res) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `schedule-tab-btn${selectedGridResourceId === res.id ? " active" : ""}`;
+    btn.textContent = res.name;
+    btn.addEventListener("click", () => {
+      selectedGridResourceId = res.id;
+      renderScheduleGrid();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = `schedule-tab-btn${selectedGridResourceId === "all" ? " active" : ""}`;
+  allBtn.textContent = "Todas";
+  allBtn.addEventListener("click", () => {
+    selectedGridResourceId = "all";
+    renderScheduleGrid();
+  });
+  tabsEl.appendChild(allBtn);
+}
+
 function renderScheduleGrid() {
   const selectedDate = filterDate.value || getTodayKey();
   const openDays = Array.isArray(complex?.open_days) ? complex.open_days.map(Number) : [0, 1, 2, 3, 4, 5, 6];
@@ -785,8 +830,16 @@ function renderScheduleGrid() {
   const dayBookings = getBookingsForSelectedDate();
   const nightStartMin = Number(settings.nightStartHour) * 60;
 
-  let html = `<table class="schedule-matrix"><thead><tr><th>Hora</th>`;
-  resources.forEach((res) => {
+  const isMobile = window.matchMedia("(max-width: 640px)").matches;
+  renderScheduleResourceTabs(isMobile);
+  const visibleResources =
+    isMobile && resources.length > 1 && selectedGridResourceId && selectedGridResourceId !== "all"
+      ? resources.filter((r) => r.id === selectedGridResourceId)
+      : resources;
+
+  const tableClass = visibleResources.length === 1 ? "schedule-matrix single-col" : "schedule-matrix";
+  let html = `<table class="${tableClass}"><thead><tr><th>Hora</th>`;
+  visibleResources.forEach((res) => {
     html += `<th>${res.name}</th>`;
   });
   html += `</tr></thead><tbody>`;
@@ -798,7 +851,7 @@ function renderScheduleGrid() {
       timeToMinutes(slot) >= nightStartMin;
     html += `<tr><td class="matrix-time">${slot}${isNight ? " 🌙" : ""}</td>`;
 
-    resources.forEach((res) => {
+    visibleResources.forEach((res) => {
       const booking = dayBookings.find((b) => b.resource_id === res.id && b.time_slot === slot);
       const closure =
         closures.find((c) => c.date_key === selectedDate && !c.resource_id) ||
@@ -1845,6 +1898,9 @@ function isUserTypingOrInWizard() {
 
 window.addEventListener("focus", () => {
   if (authToken && !isUserTypingOrInWizard()) fetchAdminData(true);
+});
+window.matchMedia("(max-width: 640px)").addEventListener("change", () => {
+  if (complex) renderScheduleGrid();
 });
 setInterval(() => {
   if (authToken && !isUserTypingOrInWizard()) fetchAdminData(true);
