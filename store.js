@@ -11,7 +11,7 @@ const DEFAULT_SETTINGS = {
   slotDuration: 60,
   nightStartHour: 18,
   depositPercent: 30,
-  whatsapp: "5491155551234",
+  whatsapp: "5491131992928",
   cancellationPolicy: "La seña no se reintegra cancelando con menos de 6 hs de anticipación.",
   extras: [
     { id: "ext-paletas", name: "Alquiler de paletas", price: 3000 },

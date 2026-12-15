@@ -182,7 +182,7 @@ const DEMO_CLUB_DEFAULTS = {
   slot_duration: 60,
   night_start_hour: 18,
   deposit_percent: 30,
-  whatsapp: "5491155551234",
+  whatsapp: "5491131992928",
   cancellation_policy: "La seña no se reintegra cancelando con menos de 6 hs de anticipación."
 };
 
