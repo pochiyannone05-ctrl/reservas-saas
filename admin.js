@@ -438,26 +438,67 @@ function showBookingToast(title, detail) {
   setTimeout(remove, 12000);
 }
 
+function getNotifiedStorageKey() {
+  return complex?.id ? `rf_notified_bookings_${complex.id}` : "rf_notified_bookings";
+}
+
+function getPersistedNotifiedKeys() {
+  try {
+    const raw = localStorage.getItem(getNotifiedStorageKey());
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function savePersistedNotifiedKeys(keysSet) {
+  try {
+    localStorage.setItem(getNotifiedStorageKey(), JSON.stringify(Array.from(keysSet).slice(-200)));
+  } catch {
+    // Ignorar error de almacenamiento
+  }
+}
+
+function getBookingNotifKey(b) {
+  return String(b.mp_preference_id || `${b.date_key}_${b.time_slot}_${b.client_name || ""}`);
+}
+
 function notifyNewPaidBookings(latestBookings) {
   const paidRows = (latestBookings || []).filter((b) => b.status === "paid");
+  const persistedKeys = getPersistedNotifiedKeys();
+
   if (knownPaidBookingIds === null) {
     knownPaidBookingIds = new Set(paidRows.map((b) => b.id));
+    paidRows.forEach((b) => persistedKeys.add(getBookingNotifKey(b)));
+    savePersistedNotifiedKeys(persistedKeys);
     return;
   }
 
-  const newlyPaid = paidRows.filter((b) => !knownPaidBookingIds.has(b.id));
-  if (newlyPaid.length === 0) return;
+  const newlyPaid = paidRows.filter((b) => {
+    if (complex?.slug === "demo-club" && b.mp_payment_id !== "demo_simulado") {
+      return false;
+    }
+    return !knownPaidBookingIds.has(b.id) && !persistedKeys.has(getBookingNotifKey(b));
+  });
 
-  newlyPaid.forEach((b) => knownPaidBookingIds.add(b.id));
+  // Siempre registrar todos los IDs actuales para no volver a evaluarlos en el próximo poll
+  paidRows.forEach((b) => {
+    knownPaidBookingIds.add(b.id);
+    persistedKeys.add(getBookingNotifKey(b));
+  });
+  savePersistedNotifiedKeys(persistedKeys);
+
+  if (newlyPaid.length === 0) return;
 
   // Agrupar por reserva (si reservó varios horarios juntos comparten mp_preference_id)
   const groups = new Map();
   newlyPaid.forEach((b) => {
-    const key = b.mp_preference_id || b.id;
+    const key = getBookingNotifKey(b);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(b);
   });
 
+  let playedSound = false;
   groups.forEach((rows) => {
     const first = rows[0];
     const resObj = getResourceObj(first.resource_id);
@@ -468,7 +509,10 @@ function notifyNewPaidBookings(latestBookings) {
     const detail = `${first.client_name || "Cliente"} · ${resName} · ${first.date_key} (${times})${deposit > 0 ? ` · Seña $${deposit.toLocaleString("es-AR")}` : ""}`;
 
     showBookingToast(title, detail);
-    playBookingChime();
+    if (!playedSound) {
+      playBookingChime();
+      playedSound = true;
+    }
 
     if ("Notification" in window && Notification.permission === "granted") {
       try {
