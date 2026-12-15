@@ -6,14 +6,14 @@
   <title>ReservaFácil — Reservas y señas online para canchas y salones</title>
   <meta
     name="description"
-    content="Tus clientes eligen horario y pagan la seña directo a tu Mercado Pago (0% comisión). Probalo 15 días gratis."
+    content="Tus clientes eligen horario y pagan la seña directo a tu Mercado Pago (0% comisión). Pago único, sin abonos mensuales."
   />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://reservafacil.online/" />
   <meta property="og:title" content="ReservaFácil · Tu complejo reservado las 24 hs" />
   <meta
     property="og:description"
-    content="Tus jugadores reservan solos y pagan la seña directo a tu Mercado Pago. 0% comisión · 15 días gratis."
+    content="Tus jugadores reservan solos y pagan la seña directo a tu Mercado Pago. 0% comisión · Pago único, sin mensualidades."
   />
   <meta property="og:image" content="https://reservafacil.online/og-preview.png" />
   <meta property="og:image:width" content="1200" />
@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ReservaFácil · Tu complejo reservado las 24 hs" />
   <meta
     name="twitter:description"
-    content="Reservas y señas online directo a tu Mercado Pago. 0% comisión · 15 días gratis."
+    content="Reservas y señas online directo a tu Mercado Pago. 0% comisión · Pago único."
   />
   <meta name="twitter:image" content="https://reservafacil.online/og-preview.png" />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
@@ -39,7 +39,7 @@
         ☰
       </button>
       <div class="topbar-actions mobile-collapsible" id="mobileMenuNav">
-        <a href="#planes" class="topbar-link">Precios</a>
+        <a href="#planes" class="topbar-link">Presupuesto</a>
         <a href="/demo-club" class="topbar-link">Demo reservas</a>
         <a href="/panel?demo=1" class="topbar-link">Demo panel</a>
         <a href="/panel" class="topbar-link">Ingresar</a>
@@ -58,7 +58,7 @@
           Vos dejás de contestar mensajes y de perder turnos.
         </p>
         <div class="landing-hero-actions">
-          <a href="#planes" class="btn-primary hero-cta">Ver precio</a>
+          <a href="#planes" class="btn-primary hero-cta">Solicitar presupuesto</a>
           <a href="/demo-club" class="btn-secondary hero-cta-sec">Demo reservas →</a>
           <a href="/panel?demo=1" class="btn-secondary hero-cta-sec">Demo panel dueño →</a>
         </div>
@@ -203,28 +203,21 @@
     <!-- Plan Único -->
     <section class="container landing-section" id="planes">
       <div class="section-heading">
-        <span class="section-eyebrow">Un solo plan · Todo incluido</span>
-        <h2>Precio fijo. Sin comisiones. Sin límites.</h2>
-        <p>Acceso completo a todas las funciones, sin límite de canchas ni costos ocultos.</p>
-
-        <div class="billing-toggle" role="group" aria-label="Frecuencia de pago">
-          <button type="button" class="billing-btn active" data-billing="monthly">Mensual</button>
-          <button type="button" class="billing-btn" data-billing="annual">
-            Anual <span class="discount-tag">-20%</span>
-          </button>
-        </div>
+        <span class="section-eyebrow">A medida para tu complejo · 0% comisión</span>
+        <h2>Tu página propia. Sin abonos mensuales.</h2>
+        <p>Acceso completo a todas las funciones, sin límite de canchas ni comisiones por reserva.</p>
       </div>
 
       <div class="pricing-single">
         <article class="card pricing-card pricing-featured">
-          <span class="popular-badge">15 días gratis · Todo incluido</span>
+          <span class="popular-badge">Pago único · Todo incluido</span>
           <div class="pricing-header">
             <h3>Plan Complejo</h3>
             <p>Para canchas de fútbol, pádel, salones de fiestas o estudios</p>
           </div>
           <div class="pricing-price">
-            <strong class="price-amount" data-monthly="40000" data-annual="32000">$40.000</strong>
-            <span>/ mes</span>
+            <strong class="price-amount" style="font-size: 2.1rem;">A medida</strong>
+            <span>pago único · sin mensualidad</span>
           </div>
           <span class="billing-note">Canchas y espacios ilimitados · 0% comisión</span>
 
@@ -241,22 +234,23 @@
             <li>Soporte prioritario incluido</li>
           </ul>
 
-          <button type="button" class="btn-primary pricing-btn" id="openPlanCheckoutBtn">
-            Probar 15 días gratis →
-          </button>
-
           <a
-            href="https://wa.me/5491157742471?text=Hola!%20Tengo%20una%20consulta%20sobre%20ReservaF%C3%A1cil."
+            href="https://wa.me/5491157742471?text=Hola!%20Quiero%20solicitar%20presupuesto%20para%20activar%20ReservaF%C3%A1cil%20en%20mi%20complejo."
             target="_blank"
             rel="noopener noreferrer"
-            class="whatsapp-inquiry-link"
+            class="btn-primary pricing-btn"
+            style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center;"
           >
-            💬 ¿Tenés dudas? Escribinos por WhatsApp
+            💬 Solicitar presupuesto →
+          </a>
+
+          <a href="/panel" class="whatsapp-inquiry-link">
+            ¿Ya tenés tu código de acceso? Ingresar al panel →
           </a>
         </article>
       </div>
 
-      <p class="pricing-trust">15 días gratis sin cargo hoy · Cancelás cuando quieras</p>
+      <p class="pricing-trust">Un solo pago · Sin abonos mensuales ni comisiones</p>
     </section>
 
     <!-- FAQ -->
@@ -268,7 +262,7 @@
       <div class="faq-grid">
         <div class="card faq-item">
           <h3>¿Cobran comisión por cada reserva?</h3>
-          <p>No. Pagás un abono fijo mensual con canchas y espacios ilimitados. El 100% de las señas es tuyo.</p>
+          <p>No. Hacés un único pago por tu página con canchas y espacios ilimitados. El 100% de las señas es tuyo.</p>
         </div>
         <div class="card faq-item">
           <h3>¿A dónde va la plata de las señas?</h3>
@@ -302,7 +296,7 @@
         <button type="button" class="btn-release" id="closePlanModalBtn">Cerrar</button>
       </div>
       <p class="sidebar-desc" id="planSummaryText">
-        Plan Mensual · $40.000. Apenas pagás en Mercado Pago, te damos tu código y pasás directo a crear tu complejo.
+        Pago único de $40.000 (sin cuotas ni débitos automáticos). Apenas pagás en Mercado Pago, te damos tu código y pasás directo a crear tu complejo.
       </p>
       <form id="planCheckoutForm" class="booking-form">
         <div class="form-group">
@@ -323,8 +317,6 @@
   </div>
 
   <script>
-    const billingBtns = document.querySelectorAll(".billing-btn");
-    const priceAmounts = document.querySelectorAll(".price-amount");
     const openPlanCheckoutBtn = document.getElementById("openPlanCheckoutBtn");
     const closePlanModalBtn = document.getElementById("closePlanModalBtn");
     const planModal = document.getElementById("planModal");
@@ -333,27 +325,14 @@
     const planCheckoutError = document.getElementById("planCheckoutError");
     const planPaySubmitBtn = document.getElementById("planPaySubmitBtn");
 
-    let selectedBilling = "monthly";
-
-    billingBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        billingBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedBilling = btn.dataset.billing;
-        priceAmounts.forEach((el) => {
-          el.textContent = "$" + Number(el.dataset[selectedBilling]).toLocaleString("es-AR");
-        });
+    if (openPlanCheckoutBtn && planModal) {
+      openPlanCheckoutBtn.addEventListener("click", () => {
+        planSummaryText.textContent =
+          "Pago único sin mensualidades. Apenas pagás en Mercado Pago, te damos tu código para crear tu complejo.";
+        planModal.classList.remove("hidden");
+        document.getElementById("planBuyerEmail").focus();
       });
-    });
-
-    openPlanCheckoutBtn.addEventListener("click", () => {
-      planSummaryText.textContent =
-        selectedBilling === "annual"
-          ? "15 días gratis sin cargo hoy. Después se debita $384.000/año (20% OFF). Apenas autorizás en Mercado Pago, te damos tu código para crear tu complejo."
-          : "15 días gratis sin cargo hoy. Después se debita $40.000/mes automáticamente (podés cancelar cuando quieras). Apenas autorizás te damos tu código.";
-      planModal.classList.remove("hidden");
-      document.getElementById("planBuyerEmail").focus();
-    });
+    }
 
     closePlanModalBtn.addEventListener("click", () => {
       planModal.classList.add("hidden");
@@ -371,7 +350,7 @@
         const res = await fetch("/api/plans/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, billingCycle: selectedBilling })
+          body: JSON.stringify({ email, billingCycle: "one_time" })
         });
         const data = await res.json();
         if (!res.ok) {

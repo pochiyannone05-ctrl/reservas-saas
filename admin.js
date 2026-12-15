@@ -1857,14 +1857,14 @@ if (urlParams.get("mp") === "error") {
 async function handlePlanPurchaseReturn() {
   const planStatus = urlParams.get("plan");
   const ref = urlParams.get("ref");
-  const preapprovalId = urlParams.get("preapproval_id");
+  const paymentId = urlParams.get("payment_id") || urlParams.get("collection_id");
 
   if (planStatus === "ok" && ref) {
     try {
       const res = await fetch("/api/plans/verify-return", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ref, preapprovalId })
+        body: JSON.stringify({ ref, paymentId })
       });
       const data = await res.json();
       if (res.ok && data.code) {
